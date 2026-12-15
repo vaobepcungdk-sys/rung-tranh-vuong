@@ -603,6 +603,12 @@
   #promptbar.collapsed,.drawer.collapsed,.modal-bg.collapsed,
   #faction-panel.collapsed,#items-panel.collapsed,#hand.collapsed{display:none!important}
   #prompt-tab,.drawer-tab,.modal-tab{display:none!important}
+  /* Ẩn một bảng dưới thì các bảng còn lại đứng yên đúng cột của mình,
+     không trượt sang cột trống làm vỡ bố cục. Mở lại bằng nút Bảng. */
+  #faction-panel{grid-column:1}#hand{grid-column:2}#items-panel{grid-column:3}
+  @media (orientation:portrait) and (max-width:700px){
+    #faction-panel{grid-area:faction}#items-panel{grid-area:items}#hand{grid-area:hand}
+  }
 </style>
 </head>
 <body>
@@ -3988,9 +3994,9 @@ function renderBottom(){
   hydrateIcons(panel);
   // bài trên tay: thẳng hàng, hiện rõ toàn bộ mặt bài; ẩn xuống được
   const hand=$("#hand");hand.innerHTML="";
-  hand.classList.toggle("collapsed",!!panelCollapsed.hand&&!needCards);
   const mp=myPrompt();
   const needCards=mp&&mp.kind==="card";
+  hand.classList.toggle("collapsed",!!panelCollapsed.hand&&!needCards);
   const pickable=needCards?mp.options.map(o=>o.id):[];
   const handToggle=document.createElement("button");
   handToggle.className="hand-toggle";
@@ -5390,6 +5396,9 @@ function handleAct(act,arg,el){
     case "inspect-leader":inspectLeader(arg);break;
     case "inspect-character":inspectCharacter(arg);break;
     case "toggle-panel":
+      /* Đang phải chọn lá trên tay thì bài tự hiện; bấm − lúc này
+         không đổi trạng thái ẩn để hết prompt bài không tự biến mất. */
+      if(arg==="hand"&&myPrompt()&&myPrompt().kind==="card")break;
       panelCollapsed[arg]=!panelCollapsed[arg];
       if(VIEW)renderBottom();
       break;
@@ -5460,7 +5469,8 @@ document.addEventListener("click",e=>{
     if(t==="rules"){showRules();return;}
     if(t==="panels"){promptCollapsed=false;renderPrompt._hiddenAskId=null;
       panelCollapsed.faction=false;panelCollapsed.items=false;panelCollapsed.hand=false;
-      renderBottom._sig=null;if(VIEW){renderPrompt();renderBottom();}return;}
+      renderBottom._sig=null;
+      if(VIEW){renderPrompt();renderRail();renderBottom();}return;}
     if(drawerOpen&&drawerTab===t)drawerOpen=false;
     else{drawerTab=t;drawerOpen=true;drawerCollapsed=false;}
     renderDrawer();updateRotateHint();return;
