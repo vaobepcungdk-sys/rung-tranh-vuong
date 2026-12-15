@@ -87,9 +87,9 @@
   .big-code{font-size:30px;font-weight:900;letter-spacing:4px;color:#ffd166}
 
   /* ---------- Khung trận đấu: bản đồ rừng tràn màn hình, UI nổi trên bản đồ ---------- */
-  #game{position:fixed;inset:0;overflow:hidden;background:#22391f}
+  #game{position:fixed;inset:0;overflow:hidden;background:#5d6547}
   #mapwrap{position:absolute;inset:0;overflow:hidden;
-    background:radial-gradient(120% 90% at 50% 40%,#3a5a2e 0%,#22391f 100%)}
+    background:radial-gradient(120% 90% at 50% 40%,#7c7f58 0%,#5d6547 100%)}
   #map{position:absolute;inset:0;width:100%;height:100%;display:block}
   .clearing{cursor:pointer}
   .clearing .halo{fill:none;stroke:#ffd166;stroke-width:5;stroke-dasharray:10 7;opacity:0;pointer-events:none}
@@ -510,7 +510,7 @@
   </div>
   <div id="rail"></div>
   <div id="mapwrap">
-    <svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bản đồ khu rừng"></svg>
+    <svg id="map" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bản đồ khu rừng"></svg>
     <div id="top-tools">
       <button data-tool="log" title="Nhật ký ván đấu" aria-label="Nhật ký ván đấu"><span class="ic" data-icon="scroll"></span>Nhật ký</button>
       <button data-tool="rules" title="Luật chơi" aria-label="Luật chơi"><span class="ic" data-icon="book"></span>Luật chơi</button>
@@ -629,30 +629,33 @@ const EFFECT_DESC={
   map:"Bản Đồ Rừng Già: Hoàng hôn rút thêm 1 lá.",
   banner:"Cờ Hiệu Chiến Trận: khi phòng thủ, gây thêm 1 sát thương.",
 };
-/* Bản đồ 12 khu tự vẽ. slots = ô xây dựng, ruin = tàn tích. */
+/* Bản đồ 12 khu vẽ lại theo bố cục tranh tham chiếu người dùng gửi:
+   vị trí khu, sông uốn khúc, cầu, đường chấm, rừng thông, nhà làng,
+   cây mùa thu và núi đá ở rìa phải — đồ họa gốc, không logo/chữ hãng,
+   không thanh điểm ở đáy. slots = ô xây dựng, ruin = tàn tích. */
 const MAP_NODES=[
-  {x:150,y:125,suit:"fox",slots:2},{x:395,y:85,suit:"rabbit",slots:2},
-  {x:645,y:85,suit:"mouse",slots:2,ruin:true},{x:870,y:135,suit:"rabbit",slots:2},
-  {x:115,y:360,suit:"mouse",slots:1},{x:360,y:300,suit:"fox",slots:2,ruin:true},
-  {x:625,y:300,suit:"rabbit",slots:1},{x:890,y:360,suit:"fox",slots:2},
-  {x:150,y:585,suit:"rabbit",slots:2},{x:400,y:545,suit:"mouse",slots:1,ruin:true},
-  {x:650,y:545,suit:"fox",slots:2,ruin:true},{x:870,y:585,suit:"mouse",slots:2},
+  {x:95,y:98,suit:"fox",slots:1},{x:560,y:58,suit:"mouse",slots:2},
+  {x:895,y:172,suit:"rabbit",slots:2},{x:102,y:298,suit:"mouse",slots:2,ruin:true},
+  {x:432,y:218,suit:"rabbit",slots:2,ruin:true},{x:648,y:340,suit:"mouse",slots:2},
+  {x:902,y:372,suit:"fox",slots:2,ruin:true},{x:322,y:412,suit:"fox",slots:2},
+  {x:158,y:568,suit:"rabbit",slots:1},{x:392,y:604,suit:"fox",slots:2,ruin:true},
+  {x:562,y:518,suit:"mouse",slots:2},{x:842,y:592,suit:"rabbit",slots:1},
 ];
-const MAP_EDGES=[[0,1],[1,2],[2,3],[0,4],[1,5],[2,6],[3,7],[4,5],[5,6],[6,7],[4,8],[5,9],[6,10],[7,11],
-  [8,9],[9,10],[10,11],[0,5],[3,6],[4,9],[7,10]];
-const RIVER_EDGES=[[1,6],[5,10]]; // bản đồ Mùa Đông: sông tính như đường đi
+const MAP_EDGES=[[0,1],[1,2],[0,3],[0,4],[3,7],[3,8],[4,2],[4,7],[7,5],[7,10],
+  [7,8],[8,9],[9,10],[10,11],[5,6],[5,11],[5,10],[2,6],[6,11]];
+const RIVER_EDGES=[[1,4],[4,5],[5,10],[10,8]]; // bản đồ Mùa Đông: sông tính như đường đi
 const FORESTS=[
-  {x:255,y:215,adj:[0,1,4,5]},{x:515,y:185,adj:[1,2,5,6]},{x:765,y:215,adj:[2,3,6,7]},
-  {x:250,y:455,adj:[4,5,8,9]},{x:520,y:430,adj:[5,6,9,10]},{x:770,y:455,adj:[6,7,10,11]},
+  {x:285,y:140,adj:[0,1,3,4]},{x:725,y:215,adj:[1,2,4,5]},
+  {x:452,y:335,adj:[3,4,5,7]},{x:782,y:462,adj:[5,6,11]},
+  {x:300,y:548,adj:[7,8,9,10]},{x:685,y:612,adj:[5,9,10,11]},
 ];
-const FOREST_EDGES=[[0,1],[1,2],[3,4],[4,5],[0,3],[1,4],[2,5]];
-const CORNERS=[0,3,8,11];
-const OPPOSITE={0:11,11:0,3:8,8:3};
+const FOREST_EDGES=[[0,1],[0,2],[1,2],[2,4],[2,5],[1,3],[3,5],[4,5]];
+const CORNERS=[0,2,8,11];
+const OPPOSITE={0:11,11:0,2:8,8:2};
 function neighbors(i,mapType){const out=[];
   for(const[a,b]of MAP_EDGES){if(a===i)out.push(b);if(b===i)out.push(a);}
   if(mapType==="winter")for(const[a,b]of RIVER_EDGES){if(a===i)out.push(b);if(b===i)out.push(a);}
   return [...new Set(out)];}
-
 /* Bộ bài 54 lá: tên/chữ tự viết, chức năng tương đương. */
 let cardSeq=0;
 function mkCard(suit,kind,name,desc,extra={}){return Object.assign(
@@ -3117,51 +3120,56 @@ function suitGlyph(suit,x,y,scale){
    innerHTML theo HTML nên thẻ SVG mất namespace và không vẽ
    được (đây là nguyên nhân bản đồ trống). Mọi SVG đều dựng qua
    DOMParser với image/svg+xml rồi appendChild. */
+/* Bộ icon gốc vẽ tay theo phong cách tranh rừng mùa thu: nét mực nâu,
+   màu ấm (cam lá, vàng nắng, xanh thông), hình khối đậm đọc rõ trên
+   điện thoại. Chỉ dùng bảng icon người dùng gửi làm checklist chức
+   năng, không sao chép hình của hãng. */
+const INK='stroke="#3a2a18" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"';
 const ICONS={
-  cat:'<path d="M4 2.5 8.2 6.4Q12 4.8 15.8 6.4L20 2.5 19.2 11Q19 19.5 12 20.5 5 19.5 4.8 11Z"/><circle cx="8.6" cy="12" r="1.5" fill="#fff8ec"/><circle cx="15.4" cy="12" r="1.5" fill="#fff8ec"/><path d="M10.4 16.2h3.2l-1.6 1.8Z" fill="#fff8ec"/>',
-  bird:'<path d="M5.5 3.5 9 6.2Q12 5.2 15 6.2L18.5 3.5 18 9Q19.5 15 16 19.5Q12 22.5 8 19.5 4.5 15 6 9Z"/><circle cx="9" cy="11" r="2.7" fill="#fff8ec"/><circle cx="15" cy="11" r="2.7" fill="#fff8ec"/><circle cx="9" cy="11" r="1.3" fill="#26301c"/><circle cx="15" cy="11" r="1.3" fill="#26301c"/><path d="M10.6 14.2h2.8L12 16.4Z" fill="#e8a13a"/><path d="M8.5 19.2q3.5 1.6 7 0l-.8 2q-2.7 1-5.4 0Z" fill="#fff8ec" opacity=".55"/>',
-  alliance:'<circle cx="6.2" cy="6.8" r="4.1"/><circle cx="17.8" cy="6.8" r="4.1"/><circle cx="6.2" cy="6.8" r="1.9" fill="#fff8ec" opacity=".65"/><circle cx="17.8" cy="6.8" r="1.9" fill="#fff8ec" opacity=".65"/><path d="M12 21.5Q4.8 18.5 5.2 12.4 5.5 7.6 12 7.6t6.8 4.8Q19.2 18.5 12 21.5Z"/><circle cx="9.3" cy="12.6" r="1.25" fill="#fff8ec"/><circle cx="14.7" cy="12.6" r="1.25" fill="#fff8ec"/><circle cx="12" cy="16.6" r="1.35" fill="#fff8ec"/><path d="M12 20.2q-2.5-1.5-2.5-3.1 0-1.1 1.1-1.1.8 0 1.4.8.6-.8 1.4-.8 1.1 0 1.1 1.1 0 1.6-2.5 3.1Z" fill="#e88ca0"/>',
-  vagabond:'<path d="M17.5 21.5Q22 18 20.8 11.5L17.8 13l2.2 1.8-2.8 1.2 2 2.2q-1 2.6-3.4 3.8Z"/><path d="M18.6 14.6l1.8 1.4M17.6 17.8l2 1.2" stroke="#fff8ec" stroke-width="1.7" stroke-linecap="round"/><path d="M4.8 3.2 8.4 6.2Q11 5.2 13.6 6.2L17.2 3.2 16.6 10Q16.4 18.4 11 20.2 5.6 18.4 5.4 10Z"/><path d="M5.6 10.6Q11 8.2 16.4 10.6l-.6 3.4Q11 11.8 6.2 14Z" fill="#2e2440"/><circle cx="8.6" cy="11.6" r="1.25" fill="#fff8ec"/><circle cx="13.4" cy="11.6" r="1.25" fill="#fff8ec"/><ellipse cx="11" cy="16.6" rx="3" ry="2.4" fill="#fff8ec"/><path d="M9.8 15.8h2.4L11 17.4Z" fill="#2e2440"/>',
-  fox:'<path d="M3.5 3 8.5 7h7L20.5 3 18.6 12 12 21 5.4 12Z"/><circle cx="8.8" cy="10.6" r="1.3" fill="#fff8ec"/><circle cx="15.2" cy="10.6" r="1.3" fill="#fff8ec"/><path d="M9.8 16.4h4.4L12 19Z" fill="#fff8ec"/>',
-  rabbit:'<ellipse cx="8" cy="6" rx="2.6" ry="5.2"/><ellipse cx="16" cy="6" rx="2.6" ry="5.2"/><circle cx="12" cy="15.5" r="6.4"/><circle cx="9.8" cy="14.6" r="1.2" fill="#fff8ec"/><circle cx="14.2" cy="14.6" r="1.2" fill="#fff8ec"/><path d="M10.8 17.6h2.4L12 19Z" fill="#fff8ec"/>',
-  mouse:'<circle cx="6.4" cy="7" r="4"/><circle cx="17.6" cy="7" r="4"/><ellipse cx="12" cy="14.5" rx="7" ry="6.2"/><circle cx="9.6" cy="13.4" r="1.2" fill="#fff8ec"/><circle cx="14.4" cy="13.4" r="1.2" fill="#fff8ec"/><circle cx="12" cy="16.8" r="1.3" fill="#fff8ec"/>',
-  sword:'<path d="M17.5 2.5 21.5 6.5 10 18l-3.4-3.4Z"/><path d="M5.8 13.4l4.8 4.8-2 2-4.8-4.8Z"/><path d="M4.6 17.4l2 2-2.4 2.4a1.7 1.7 0 0 1-2.4-2.4Z"/>',
-  boot:'<path d="M7 2.5h6v9.2l6.4 3.2q2 .9 2 3.1v2.5H7Z"/><path d="M7 17.6h14.4v3H7Z" opacity=".55"/>',
-  bag:'<path d="M8.5 7Q8.5 3 12 3t3.5 4h3L20 21H4L5.5 7Z"/><path d="M8.8 11.5q3.2 2 6.4 0l.5 3.4q-3.7 2-7.4 0Z" fill="#fff8ec" opacity=".55"/>',
-  tea:'<path d="M4 9h13v5.5A5.5 5.5 0 0 1 11.5 20h-2A5.5 5.5 0 0 1 4 14.5Z"/><path d="M17 10.5h1.6a3 3 0 0 1 0 6H17v-2.2h1.4a.9.9 0 0 0 0-1.8H17Z"/><path d="M8 2.8q1.4 1.6 0 3.2M12.4 2.8q1.4 1.6 0 3.2" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
-  coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.6" fill="#fff8ec" opacity=".45"/><path d="M12 8.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3L8.7 11l2.3-.3Z" fill="#fff8ec"/>',
-  crossbow:'<path d="M3 5.5Q12 1.8 21 5.5l-1.6 2.6Q12 5 4.6 8.1Z"/><path d="M10.8 6h2.4l1 13.2a1.4 1.4 0 0 1-2.8 0Z"/><path d="M12 2.8l1.8 3h-3.6Z"/>',
-  hammer:'<path d="M13.5 3h7v6h-7l-2-2v-2Z"/><path d="M11.8 8.6l2.6 2.6-6.9 9.6a1.9 1.9 0 0 1-2.9-2.4Z"/>',
-  torch:'<path d="M12 1.8q3.6 3.4 3.6 6.6a3.6 3.6 0 1 1-7.2 0Q8.4 5.2 12 1.8Z"/><path d="M10 13.6h4l-1 8.2a1.2 1.2 0 0 1-2.4 0Z"/>',
-  wood:'<rect x="2.5" y="13" width="15" height="6.4" rx="3.2"/><circle cx="18.6" cy="16.2" r="3.4"/><circle cx="18.6" cy="16.2" r="1.6" fill="#fff8ec" opacity=".6"/><rect x="5" y="6.4" width="13" height="5.6" rx="2.8" opacity=".7"/>',
-  keep:'<path d="M5 21V8H3.5V3.5h4V6h3V3.5h3V6h3V3.5h4V8H19v13h-5v-5.5a2 2 0 0 0-4 0V21Z"/>',
-  sympathy:'<path d="M12 21Q3.5 15.6 3.5 9.4 3.5 5.6 7 5.6q2.8 0 5 2.8 2.2-2.8 5-2.8 3.5 0 3.5 3.8Q20.5 15.6 12 21Z"/>',
-  sawmill:'<circle cx="12" cy="12" r="6.2"/><path d="M12 1.8l1.7 3.4h-3.4ZM12 22.2l-1.7-3.4h3.4ZM1.8 12l3.4-1.7v3.4ZM22.2 12l-3.4 1.7v-3.4ZM4.8 4.8l3.4 1.2-2.4 2.4ZM19.2 19.2l-3.4-1.2 2.4-2.4ZM19.2 4.8l-1.2 3.4-2.4-2.4ZM4.8 19.2l1.2-3.4 2.4 2.4Z"/><circle cx="12" cy="12" r="2.2" fill="#fff8ec"/>',
-  workshop:'<path d="M3 10.5h18l-2.2 3.4h-6.3l-.8 3h3v3.6H9.3v-3.6h2.2l-.8-3H5.2Z"/><path d="M14.5 2.8h6.2v4.4h-6.2l-1.6-1.6V4.4Z"/>',
-  recruiter:'<circle cx="9.5" cy="6.4" r="3.6"/><path d="M3.4 21q.8-6.4 6.1-6.4t6.1 6.4Z"/><path d="M18.6 9.4h2.2v3h3v2.2h-3v3h-2.2v-3h-3v-2.2h3Z"/>',
-  roost:'<ellipse cx="12" cy="10" rx="4.6" ry="5.8"/><path d="M2.8 15.5q9.2 4.4 18.4 0l-2 4.2q-7.2 2.6-14.4 0Z"/><path d="M4.5 18.8q7.5 3 15 0" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
-  base:'<path d="M5.5 22V3h2.6v19Z"/><path d="M8.1 3.6Q13 1.8 19.5 4.4q-4 2.2-4 5.4-3.8-1.8-7.4-.6Z"/>',
-  ruin:'<path d="M4 21V10.5A8 8 0 0 1 15 3.4l-1.8 3.4A5.6 5.6 0 0 0 8.4 10v11Z"/><path d="M15.6 21v-6.2h4.8V21Z"/><rect x="2.6" y="19.6" width="18.8" height="2.4"/>',
-  card:'<rect x="5" y="2.8" width="14" height="18.4" rx="2.4"/><path d="M12 6.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4Z" fill="#fff8ec"/>',
-  star:'<path d="M12 2.4l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.9Z"/>',
-  scroll:'<path d="M6 3.5h12.5v15H8.5A2.5 2.5 0 0 1 6 16Z"/><path d="M6 16a2.5 2.5 0 0 1 2.5 2.5H18v2H8.5A2.5 2.5 0 0 1 6 18Z" opacity=".6"/><path d="M9.4 8h6.2M9.4 11.4h6.2" stroke="#fff8ec" stroke-width="1.8" stroke-linecap="round"/>',
-  book:'<path d="M12 5.6Q8.6 3.4 4 3.8v15.4q4.6-.4 8 1.8 3.4-2.2 8-1.8V3.8q-4.6-.4-8 1.8Z"/><path d="M12 5.6V21" stroke="#fff8ec" stroke-width="1.7"/>',
-  gear:'<path d="M10.2 2.6h3.6l.7 3.4 2.9-1.7 2.5 2.5-1.7 2.9 3.4.7v3.6l-3.4.7 1.7 2.9-2.5 2.5-2.9-1.7-.7 3.4h-3.6l-.7-3.4-2.9 1.7-2.5-2.5 1.7-2.9-3.4-.7v-3.6l3.4-.7-1.7-2.9 2.5-2.5 2.9 1.7Z"/><circle cx="12" cy="12" r="3.4" fill="#fff8ec"/>',
-  crown:'<path d="M3 18.5 4.6 7l5 4.2L12 5l2.4 6.2 5-4.2L21 18.5Z"/><rect x="3.4" y="19.4" width="17.2" height="2.4" rx="1"/>',
-  leaf:'<path d="M20.5 3.5Q10 4 5.6 9.6 2.6 13.4 4 19.4q6 1.4 9.8-1.6Q19.4 13.4 20.5 3.5Z"/><path d="M5.4 18.6Q10 11 17 6.4" stroke="#fff8ec" stroke-width="1.7" fill="none" stroke-linecap="round"/>',
-  snow:'<path d="M11 2.4h2v5l3.8-2.2 1 1.7L14 9.1l3.8 2.2-1 1.7L13 10.8v2.4l3.8 2.2-1 1.7L13 14.9v5h-2v-5l-3.8 2.2-1-1.7L10 13.2V10.8L6.2 13l-1-1.7L9 9.1 5.2 6.9l1-1.7L10 7.4Z"/>',
-  move:'<path d="M4 12h11.5M11 5l6.5 7L11 19" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 5.5v13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
-  battle:'<path d="M15.5 3 20 7.5 11 16.5l-2.6-2.6Z"/><path d="M8.5 3 4 7.5l9 9 2.6-2.6Z"/><path d="M6.4 15.6l2.4 2.4-2.6 2.6a1.8 1.8 0 0 1-2.6-2.6Z"/><path d="M17.6 15.6l-2.4 2.4 2.6 2.6a1.8 1.8 0 0 0 2.6-2.6Z"/>',
-  pawn:'<circle cx="12" cy="6.2" r="4"/><path d="M4.6 21q.9-7.2 7.4-7.2t7.4 7.2Z"/>',
-  shield:'<path d="M12 2.6 20 5.4v6.1q0 6.6-8 9.9-8-3.3-8-9.9V5.4Z"/><path d="M12 5.6v13q4.6-2.3 4.6-7V7.4Z" fill="#fff8ec" opacity=".45"/>',
-  banner:'<path d="M5.5 22V3h2.6v19Z"/><path d="M8.1 3.8h11l-3 4 3 4h-11Z"/>',
-  compass:'<circle cx="12" cy="12" r="9.2"/><path d="M15.8 8.2 13.4 13.4 8.2 15.8l2.4-5.2Z" fill="#fff8ec"/><circle cx="12" cy="12" r="1.5"/>',
-  pin:'<path d="M12 21.6Q5 14.8 5 9.6A7 7 0 0 1 19 9.6q0 5.2-7 12Z"/><circle cx="12" cy="9.6" r="3" fill="#fff8ec"/>',
-  ambush:'<path d="M13.4 2.2 5 13.2h5L8.8 21.8 19 10.6h-5.4Z"/>',
-  craft:'<path d="M13.5 3h7v6h-7l-2-2v-2Z"/><path d="M11.8 8.6l2.6 2.6-6.9 9.6a1.9 1.9 0 0 1-2.9-2.4Z"/><path d="M18.8 13.6l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9Z"/>',
-  support:'<path d="M12 20.4Q4.6 15.6 4.6 10.2 4.6 7 7.6 7q2.4 0 4.4 2.4Q14 7 16.4 7q3 0 3 3.2Q19.4 15.6 12 20.4Z"/><path d="M3 21.4h18v1.8H3Z" opacity=".6"/>',
-  sun:'<circle cx="12" cy="12" r="4.6"/><path d="M11 2.2h2v3.6h-2ZM11 18.2h2v3.6h-2ZM2.2 11h3.6v2H2.2ZM18.2 11h3.6v2h-3.6ZM4.6 4.6l1.4-1.4 2.6 2.6-1.4 1.4ZM15.4 18.2l2.6-2.6 1.4 1.4-2.6 2.6ZM18 3.2l1.4 1.4-2.6 2.6-1.4-1.4ZM5.8 15.4l2.6 2.6-1.4 1.4-2.6-2.6Z"/>',
-  moon:'<path d="M20 15.5A8.6 8.6 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/><path d="M17.5 3.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8Z"/>',
+  cat:`<path d="M5 10 4 3.5 9 6.2Q12 5 15 6.2L20 3.5 19 10Q20.5 15 16.5 18.6Q12 21.4 7.5 18.6Q3.5 15 5 10Z" fill="#fdf3d8" ${INK}/><path d="M6.2 8.6 5.7 5.6 8.4 7.2Z M17.8 8.6l.5-3-2.7 1.6Z" fill="#e07b39"/><circle cx="9" cy="12.4" r="1.25" fill="#3a2a18"/><circle cx="15" cy="12.4" r="1.25" fill="#3a2a18"/><path d="M10.8 15.4h2.4L12 17Z" fill="#c8552e"/><path d="M3.8 14.6 7 15.4M20.2 14.6 17 15.4" stroke="#3a2a18" stroke-width="1.2" stroke-linecap="round"/>`,
+  bird:`<path d="M5.5 6Q4 12 6 17Q8.6 21 12 21Q15.4 21 18 17Q20 12 18.5 6Q15.5 3.4 12 3.4Q8.5 3.4 5.5 6Z" fill="#fdf3d8" ${INK}/><path d="M5.8 9Q2.8 13 5 18Q6.4 13.4 7.4 10Z M18.2 9Q21.2 13 19 18Q17.6 13.4 16.6 10Z" fill="#4a7fb5" ${INK}/><circle cx="9.2" cy="10.6" r="2.5" fill="#fff" ${INK}/><circle cx="14.8" cy="10.6" r="2.5" fill="#fff" ${INK}/><circle cx="9.2" cy="10.6" r="1.15" fill="#3a2a18"/><circle cx="14.8" cy="10.6" r="1.15" fill="#3a2a18"/><path d="M10.4 13.6h3.2L12 16Z" fill="#e0a83c" ${INK}/>`,
+  alliance:`<circle cx="6.4" cy="6.4" r="3.6" fill="#5da85f" ${INK}/><circle cx="17.6" cy="6.4" r="3.6" fill="#5da85f" ${INK}/><circle cx="6.4" cy="6.4" r="1.7" fill="#f2c9c9"/><circle cx="17.6" cy="6.4" r="1.7" fill="#f2c9c9"/><path d="M5 13Q5.6 7.4 12 7.4Q18.4 7.4 19 13Q19.4 18.6 12 20.6Q4.6 18.6 5 13Z" fill="#fdf3d8" ${INK}/><circle cx="9.2" cy="12.6" r="1.2" fill="#3a2a18"/><circle cx="14.8" cy="12.6" r="1.2" fill="#3a2a18"/><ellipse cx="12" cy="15.8" rx="1.7" ry="1.25" fill="#e88ca0" ${INK}/><path d="M12 17v1.8" stroke="#3a2a18" stroke-width="1.2"/>`,
+  vagabond:`<path d="M5 10 4.2 4 9 6.4Q12 5.2 15 6.4L19.8 4 19 10Q20.4 15.4 16.4 18.8Q12 21.4 7.6 18.8Q3.6 15.4 5 10Z" fill="#e8ddf2" ${INK}/><path d="M4.8 11.4Q8 9.2 12 10.6Q16 9.2 19.2 11.4Q18.6 15 15.6 15.8Q12 14.6 8.4 15.8Q5.4 15 4.8 11.4Z" fill="#6d5a8c"/><circle cx="9" cy="12.6" r="1.2" fill="#fff8ec"/><circle cx="15" cy="12.6" r="1.2" fill="#fff8ec"/><path d="M10.8 16.6h2.4L12 18.2Z" fill="#3a2a18"/><path d="M17.6 4.6Q20 2.4 21.4 3Q20.6 5.6 18.2 6.2Z" fill="#d97b36" ${INK}/>`,
+  fox:`<path d="M4.6 4 9.4 7Q12 6 14.6 7L19.4 4 18.4 11Q19 16.4 12 21Q5 16.4 5.6 11Z" fill="#d96c2c" ${INK}/><path d="M6.4 6.2 9 8.2 6.8 10Z M17.6 6.2 15 8.2l2.2 1.8Z" fill="#7a3a14"/><path d="M7.2 14.6Q9.4 16.4 12 21Q14.6 16.4 16.8 14.6Q14.6 13.4 12 13.8Q9.4 13.4 7.2 14.6Z" fill="#fdf3d8"/><circle cx="9.2" cy="11.6" r="1.15" fill="#3a2a18"/><circle cx="14.8" cy="11.6" r="1.15" fill="#3a2a18"/><path d="M10.9 17.6h2.2L12 19.2Z" fill="#3a2a18"/>`,
+  rabbit:`<ellipse cx="8.2" cy="6.4" rx="2.5" ry="5" fill="#e3b95c" ${INK} transform="rotate(-8 8.2 6.4)"/><ellipse cx="15.8" cy="6.4" rx="2.5" ry="5" fill="#e3b95c" ${INK} transform="rotate(8 15.8 6.4)"/><ellipse cx="8.2" cy="6.8" rx="1.15" ry="3.4" fill="#f2c9c9" transform="rotate(-8 8.2 6.8)"/><ellipse cx="15.8" cy="6.8" rx="1.15" ry="3.4" fill="#f2c9c9" transform="rotate(8 15.8 6.8)"/><ellipse cx="12" cy="16" rx="6.4" ry="5.4" fill="#f6dd9a" ${INK}/><circle cx="9.6" cy="15.2" r="1.1" fill="#3a2a18"/><circle cx="14.4" cy="15.2" r="1.1" fill="#3a2a18"/><path d="M11 17.6h2L12 19Z" fill="#c8552e"/><path d="M10.6 20.2h2.8v1.6h-2.8Z" fill="#fff" ${INK}/>`,
+  mouse:`<circle cx="6.2" cy="6.6" r="3.8" fill="#c98a4b" ${INK}/><circle cx="17.8" cy="6.6" r="3.8" fill="#c98a4b" ${INK}/><circle cx="6.2" cy="6.6" r="1.8" fill="#f2c9c9"/><circle cx="17.8" cy="6.6" r="1.8" fill="#f2c9c9"/><path d="M4.8 13.4Q5.4 7.8 12 7.8Q18.6 7.8 19.2 13.4Q19.6 19 12 21Q4.4 19 4.8 13.4Z" fill="#e8b877" ${INK}/><circle cx="9.2" cy="13" r="1.2" fill="#3a2a18"/><circle cx="14.8" cy="13" r="1.2" fill="#3a2a18"/><ellipse cx="12" cy="16.4" rx="1.8" ry="1.3" fill="#c8552e" ${INK}/><path d="M4.6 15.4 8 16M19.4 15.4 16 16" stroke="#3a2a18" stroke-width="1.1" stroke-linecap="round"/>`,
+  sword:`<path d="M15.8 3.2 20.8 3.2 20.8 8.2 11.4 17.6 6.4 12.6Z" fill="#cfd8dc" ${INK}/><path d="M18.6 5.4 9.8 14.2" stroke="#8fa3ad" stroke-width="1.4"/><path d="M5.2 11.4l7.4 7.4-1.9 1.9-7.4-7.4Z" fill="#e0a83c" ${INK}/><path d="M6.8 15.4 3.4 18.8Q2.2 20 3.4 21.2Q4.6 22.4 5.8 21.2L9.2 17.8Z" fill="#7a4d2a" ${INK}/>`,
+  boot:`<path d="M7 3.4h6.4v8.2q4.6 1.4 6.6 4.4q1 1.6-.6 2.6H7.6Q6.2 18.6 6.2 17V5Q6.2 3.4 7 3.4Z" fill="#8a5a34" ${INK}/><path d="M6.2 18.6h13.6v2.2H6.2Z" fill="#54381c" ${INK}/><path d="M7.4 7h5M7.4 10h5" stroke="#e8c98f" stroke-width="1.5" stroke-linecap="round"/><path d="M15.8 3.8Q18.4 2.2 20 3.4Q18.8 5.8 16.2 6Z" fill="#d97b36" ${INK}/>`,
+  bag:`<path d="M9 5.4Q12 3.8 15 5.4L16.4 8Q19.6 10.6 19.2 15.4Q18.8 20.6 12 20.6Q5.2 20.6 4.8 15.4Q4.4 10.6 7.6 8Z" fill="#c9a86a" ${INK}/><path d="M7.6 8h8.8" stroke="#7a552e" stroke-width="2"/><path d="M9.4 5.2Q12 7 14.6 5.2" fill="none" stroke="#7a552e" stroke-width="1.6"/><path d="M12 12.2Q9.6 14.6 12 17.6Q14.4 14.6 12 12.2Z" fill="#d97b36" ${INK}/>`,
+  tea:`<path d="M4.6 10h12.8q-.4 7.4-6.4 7.4Q5 17.4 4.6 10Z" fill="#7fae7c" ${INK}/><path d="M17.4 11.4q3.6-.4 3.4 2.4q-.2 2.8-3.8 2.4" fill="none" stroke="#3a2a18" stroke-width="1.7"/><path d="M4.6 10h12.8" stroke="#54381c" stroke-width="2.2"/><path d="M8.6 7Q7.6 5 8.8 3.4M12.6 7Q11.6 5 12.8 3.4" fill="none" stroke="#b08968" stroke-width="1.6" stroke-linecap="round"/><path d="M3.4 20.6h15.2" stroke="#7a552e" stroke-width="2" stroke-linecap="round"/>`,
+  coin:`<circle cx="12" cy="12" r="8.6" fill="#e9bc4e" ${INK}/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#b8862a" stroke-width="1.5"/><path d="M12 7.4Q15.6 10.4 14.8 14.6Q13 17 10.4 16.2Q8.4 12.6 12 7.4Z" fill="#d97b36" ${INK}/><path d="M11 15.8Q12.4 12.6 13.8 10.2" stroke="#7a3a14" stroke-width="1.2" fill="none"/>`,
+  crossbow:`<path d="M4 5Q12 9.4 20 5L18.6 8.6Q12 11.8 5.4 8.6Z" fill="#8a5a34" ${INK}/><path d="M10.6 7.4h2.8L14.6 19q.2 1.8-1.6 1.8h-2Q9.2 20.8 9.4 19Z" fill="#6f4525" ${INK}/><path d="M12 8.6V4" stroke="#cfd8dc" stroke-width="2"/><path d="M9.8 5.4 12 3.2l2.2 2.2" fill="none" stroke="#8fa3ad" stroke-width="1.7"/><path d="M5.4 8.6 12 11l6.6-2.4" fill="none" stroke="#e8ddc8" stroke-width="1.2"/>`,
+  hammer:`<path d="M13.6 4.4Q18.6 3 21 5.8Q18.2 6.4 17.4 8.8L13 12.2 10.2 9.4Z" fill="#9aa5ad" ${INK}/><path d="M11.4 10.6 4.6 18.6Q3.6 19.8 4.8 20.8Q6 21.8 7.2 20.6L13.6 13.4Z" fill="#8a5a34" ${INK}/><path d="M15.2 6.2Q17.4 5.4 19.2 6.2" stroke="#e8eef2" stroke-width="1.5" fill="none"/>`,
+  torch:`<path d="M12 2.6Q15.8 6.4 15 10.6Q14.4 13.6 12 14Q9.6 13.6 9 10.6Q8.2 6.4 12 2.6Z" fill="#e07b39" ${INK}/><path d="M12 6.8Q13.8 9 13.2 11.4Q12.8 12.8 12 13Q11.2 12.8 10.8 11.4Q10.2 9 12 6.8Z" fill="#f2c94c"/><path d="M9.8 13.8h4.4l-1 7Q13 22.2 12 22.2Q11 22.2 10.8 20.8Z" fill="#7a4d2a" ${INK}/><path d="M9.8 15.6h4.4" stroke="#54381c" stroke-width="1.6"/>`,
+  wood:`<path d="M4 15.4 14.6 8.6q2.4-1.4 4 .6q1.4 2-.8 3.6L7.4 18.6Q5 20 3.8 18.2Q2.6 16.6 4 15.4Z" fill="#a97c4c" ${INK}/><circle cx="16.8" cy="10.8" r="2.9" fill="#e8c98f" ${INK}/><circle cx="16.8" cy="10.8" r="1.4" fill="none" stroke="#a97c4c" stroke-width="1.2"/><path d="M4.6 20.4 13 15.6q2-1.2 3.4.4q1.2 1.8-.6 3L8 22Q6 23 4.8 22Q3.6 21 4.6 20.4Z" fill="#8a5a34" ${INK}/>`,
+  keep:`<path d="M6 21V8.6L4.6 8.6V4.8h3.6v2.4h2V4.8h3.6v2.4h2V4.8h3.6v3.8L18 8.6V21Z" fill="#fdf3d8" ${INK}/><path d="M10 21v-5.4q2-1.8 4 0V21Z" fill="#7a4d2a" ${INK}/><rect x="10.9" y="10.6" width="2.2" height="3" fill="#e0a83c" ${INK}/><path d="M12 4.8V2.4l4 1.2-4 1.2Z" fill="#c8552e" ${INK}/>`,
+  sympathy:`<path d="M12 20.6Q4.4 15.4 4.4 10.2Q4.4 6.6 7.8 6.6Q10.2 6.6 12 8.8Q13.8 6.6 16.2 6.6Q19.6 6.6 19.6 10.2Q19.6 15.4 12 20.6Z" fill="#d95f4b" ${INK}/><path d="M16.8 4.4Q19.8 3 21 4.2Q20 7 17.2 7Z" fill="#5da85f" ${INK}/><path d="M7.4 9.4Q6.2 11.4 7.6 13.6" stroke="#ffd9c9" stroke-width="1.7" fill="none" stroke-linecap="round"/>`,
+  sawmill:`<path d="M4.6 20.6V11L12 5.4 19.4 11v9.6Z" fill="#fdf3d8" ${INK}/><path d="M3.4 11.4 12 4.2l8.6 7.2" fill="none" stroke="#a85a3a" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15.4" r="3.6" fill="#cfd8dc" ${INK}/><path d="M12 11.8v1.8M12 17.2v1.8M8.4 15.4h1.8M13.8 15.4h1.8M9.5 12.9l1.3 1.3M13.2 16.6l1.3 1.3M14.5 12.9l-1.3 1.3M10.8 16.6l-1.3 1.3" stroke="#8fa3ad" stroke-width="1.5"/><circle cx="12" cy="15.4" r="1" fill="#54381c"/>`,
+  workshop:`<path d="M4.6 20.6V11L12 5.4 19.4 11v9.6Z" fill="#fdf3d8" ${INK}/><path d="M3.4 11.4 12 4.2l8.6 7.2" fill="none" stroke="#7a6a8c" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="15.2" r="3.4" fill="#e0a83c" ${INK}/><path d="M12 11.8v-1.6M12 20v-1.4M8.6 15.2H7M17 15.2h-1.6M9.6 12.8 8.4 11.6M15.6 18.8l-1.2-1.2M14.4 12.8l1.2-1.2M8.4 18.8l1.2-1.2" stroke="#3a2a18" stroke-width="1.7"/><circle cx="12" cy="15.2" r="1.3" fill="#fdf3d8" ${INK}/>`,
+  recruiter:`<path d="M6.4 21.4V3.4" stroke="#54381c" stroke-width="2.4" stroke-linecap="round"/><path d="M6.4 4Q12 2.6 17.8 4.6L15.4 8.4 17.8 12.2Q12 10.2 6.4 12Z" fill="#d97b36" ${INK}/><circle cx="12" cy="7.8" r="1.9" fill="#fdf3d8"/><path d="M9.6 12.2Q12 10.8 14.4 12.2L13.4 9.8h-2.8Z" fill="#fdf3d8"/><path d="M4.4 21.4h4" stroke="#54381c" stroke-width="2.4" stroke-linecap="round"/>`,
+  roost:`<path d="M3.6 13.4Q12 17.4 20.4 13.4Q19.4 20 12 20.6Q4.6 20 3.6 13.4Z" fill="#8a5a34" ${INK}/><path d="M5 16.4Q12 19.4 19 16.4M7 13.8Q12 16 17 13.8" stroke="#54381c" stroke-width="1.5" fill="none"/><ellipse cx="8.8" cy="11.6" rx="2.7" ry="3.4" fill="#b3d2ee" ${INK}/><ellipse cx="14.8" cy="11" rx="2.7" ry="3.6" fill="#fdf3d8" ${INK}/><path d="M17.6 5.6Q20.2 4 21.4 5.2Q20.4 7.8 17.8 8Z" fill="#d97b36" ${INK}/>`,
+  base:`<path d="M12 3.8 21 20.4H3Z" fill="#5da85f" ${INK}/><path d="M12 3.8 16.6 20.4H7.4Z" fill="#477f4a"/><path d="M12 12.6 15.4 20.4H8.6Z" fill="#2e4a2e" ${INK}/><path d="M12 3.8V1.8l3.6 1L12 3.8Z" fill="#e0a83c" ${INK}/>`,
+  ruin:`<path d="M4.4 21V11Q4.4 4.6 11 3.6L9.8 7Q7.4 8.2 7.4 11v10Z" fill="#9a948a" ${INK}/><path d="M14.6 21v-6.4h5V21Z" fill="#7d776c" ${INK}/><rect x="2.8" y="19.8" width="18.4" height="2.4" fill="#6d675c" ${INK}/><path d="M5.6 8.4Q8 6.6 10.4 7.4M15.6 14.6h3" stroke="#5da85f" stroke-width="1.8" stroke-linecap="round"/><path d="M17.8 5.2Q20.4 3.8 21.4 5Q20.4 7.4 18 7.4Z" fill="#d97b36" ${INK}/>`,
+  card:`<rect x="5.4" y="3.4" width="13.2" height="17.2" rx="2.2" fill="#fdf3d8" ${INK} transform="rotate(-5 12 12)"/><path d="M12 7.4Q15.4 10.2 14.6 14.2Q12.8 16.4 10.6 15.6Q8.8 12.2 12 7.4Z" fill="#d97b36" ${INK}/><path d="M11.2 15.2Q12.4 12.2 13.6 10" stroke="#7a3a14" stroke-width="1.2" fill="none"/>`,
+  star:`<path d="M12 3.2 14.6 9.2 21 9.8 16.2 14 17.8 20.4 12 17 6.2 20.4 7.8 14 3 9.8 9.4 9.2Z" fill="#e9bc4e" ${INK}/><path d="M12 7.4 13.2 10.6 10.8 10.6Z" fill="#f7d774"/>`,
+  scroll:`<path d="M7.4 4.6h10.4q1.8 0 1.8 1.8v10.2q0 2.8-2.8 2.8H7.4Z" fill="#f3e3b8" ${INK}/><path d="M7.4 4.6q-2.6 0-2.6 2.6v9.4q0 2.8 2.8 2.8" fill="#e3c98f" ${INK}/><path d="M10.4 9h6M10.4 12.4h6M10.4 15.8h4" stroke="#a97e3f" stroke-width="1.7" stroke-linecap="round"/><path d="M16.8 4.6Q19.4 3.2 20.4 4.4Q19.4 6.8 17 6.8Z" fill="#d97b36" ${INK}/>`,
+  book:`<path d="M12 6.4Q9.4 4.4 5 4.8v14q4.4-.4 7 1.6Q14.6 18.4 19 18.8v-14q-4.4-.4-7 1.6Z" fill="#fdf3d8" ${INK}/><path d="M12 6.4v14" stroke="#a97e3f" stroke-width="1.6"/><path d="M5 4.8Q9.4 4.4 12 6.4Q14.6 4.4 19 4.8L17.8 3Q14.6 2.8 12 4.4Q9.4 2.8 6.2 3Z" fill="#a85a3a" ${INK}/><path d="M7.4 9.4Q9.4 9.2 10.6 10M13.4 10q1.2-.8 3.2-.6" stroke="#c9a86a" stroke-width="1.4" fill="none"/>`,
+  gear:`<path d="M10.4 3.4h3.2l.6 3Q16 7 17.4 8.4l2.8-1.2 1.6 2.8-2.4 1.9q.2 1.6-.2 3.1l2.6 1.4-1.6 2.8-3-1Q15.8 19.6 14.4 20.4l-.2 3.2h-3.2l-.6-3Q8.6 19.8 7.2 18.4l-2.8 1.2-1.6-2.8 2.4-1.9q-.2-1.6.2-3.1L2.8 10.4 4.4 7.6l3 1Q8.8 7.2 10.2 6.4Z" fill="#b08968" ${INK} transform="scale(.92) translate(1,0)"/><circle cx="12" cy="12" r="3.4" fill="#fdf3d8" ${INK}/><path d="M12 9.6Q14 11.2 13.6 13.6Q12.4 14.8 11 14.2Q10.2 12 12 9.6Z" fill="#d97b36"/>`,
+  crown:`<path d="M3.6 18.2 4.8 7.4l4.8 3.8L12 5l2.4 6.2 4.8-3.8 1.2 10.8Z" fill="#e9bc4e" ${INK}/><rect x="3.8" y="18.6" width="16.4" height="2.6" rx="1" fill="#d97b36" ${INK}/><circle cx="8.4" cy="14.6" r="1.3" fill="#c8552e"/><circle cx="12" cy="13.8" r="1.4" fill="#5da85f"/><circle cx="15.6" cy="14.6" r="1.3" fill="#4a7fb5"/>`,
+  leaf:`<path d="M20.4 3.6Q10.4 4 6 9.4Q3.2 13.2 4.4 19.4Q10.4 20.8 14.2 17.8Q19.6 13.6 20.4 3.6Z" fill="#d97b36" ${INK}/><path d="M5.8 18.6Q10.4 11.4 17.2 6.8" stroke="#7a3a14" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M9.4 14.4h3M12.4 10.8h3" stroke="#7a3a14" stroke-width="1.2"/>`,
+  snow:`<path d="M11 2.6h2v4.8l3.6-2.2 1 1.8L14 9.2l3.6 2.2-1 1.8L13 11v2l3.6 2.2-1 1.8L13 14.8v4.8h-2v-4.8l-3.6 2.2-1-1.8L10 13v-2L6.4 13l-1-1.8L9 9.2 5.4 7l1-1.8L10 7.4Z" fill="#b3d2ee" ${INK}/>`,
+  move:`<path d="M4.4 12h11" stroke="#7a552e" stroke-width="3" stroke-linecap="round"/><path d="M11.4 5.4 18.4 12l-7 6.6" fill="none" stroke="#d97b36" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.8 6v12" stroke="#5da85f" stroke-width="2.6" stroke-linecap="round"/>`,
+  battle:`<path d="M15.2 3.4 20.6 3.4 20.6 8.8 12 17.4 6.6 12Z" fill="#cfd8dc" ${INK}/><path d="M8.8 3.4 3.4 3.4 3.4 8.8 12 17.4 17.4 12Z" fill="#b9c6cd" ${INK}/><path d="M7.4 14.6l3.2 3.2-2.4 2.4q-1.2 1.2-2.4 0q-1.2-1.2 0-2.4Z" fill="#7a4d2a" ${INK}/><path d="M16.6 14.6l-3.2 3.2 2.4 2.4q1.2 1.2 2.4 0q1.2-1.2 0-2.4Z" fill="#7a4d2a" ${INK}/>`,
+  pawn:`<circle cx="12" cy="6.6" r="3.8" fill="#e8c98f" ${INK}/><path d="M5.4 20.6Q6.2 13.6 12 13.6Q17.8 13.6 18.6 20.6Z" fill="#a97c4c" ${INK}/><path d="M8.6 17.4Q12 15.8 15.4 17.4" stroke="#54381c" stroke-width="1.5" fill="none"/>`,
+  shield:`<path d="M12 2.8 19.6 5.6v5.8q0 6.4-7.6 9.8Q4.4 17.8 4.4 11.4V5.6Z" fill="#7fae7c" ${INK}/><path d="M12 5.4Q15.8 4.8 17.4 5.4v6q0 5-5.4 7.6Z" fill="#5da85f"/><path d="M12 8.2Q14.6 10.4 14 13.6Q12.6 15.4 10.8 14.8Q9.8 11.6 12 8.2Z" fill="#d97b36" ${INK}/>`,
+  banner:`<path d="M5.8 21.4V3.2" stroke="#54381c" stroke-width="2.6" stroke-linecap="round"/><path d="M5.8 4Q12 2.8 18.4 4.8L15.8 8.6l2.6 3.8Q12 10.4 5.8 12Z" fill="#c8552e" ${INK}/><circle cx="11.6" cy="7.8" r="1.9" fill="#f2c94c"/>`,
+  compass:`<circle cx="12" cy="12" r="8.8" fill="#fdf3d8" ${INK}/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#c9a86a" stroke-width="1.3"/><path d="M15.8 8.2 13.6 13.6 8.2 15.8 10.4 10.4Z" fill="#d97b36" ${INK}/><circle cx="12" cy="12" r="1.4" fill="#54381c"/>`,
+  pin:`<path d="M12 21.4Q5.2 14.8 5.2 9.8A6.8 6.8 0 0 1 18.8 9.8Q18.8 14.8 12 21.4Z" fill="#c8552e" ${INK}/><circle cx="12" cy="9.8" r="2.9" fill="#fdf3d8" ${INK}/><path d="M12 7.8Q13.6 9.2 13.2 11Q12.2 11.8 11.2 11.2Q10.6 9.4 12 7.8Z" fill="#d97b36"/>`,
+  ambush:`<path d="M13.6 2.4 5.2 13.4h5L8.8 21.6 18.8 10.6h-5.4Z" fill="#f2c94c" ${INK}/><path d="M16.8 4.2Q19.6 2.8 20.8 4Q19.8 6.6 17.2 6.6Z" fill="#d97b36" ${INK}/>`,
+  craft:`<path d="M13.4 3.4h7v5.8h-7l-1.8-1.8V5.2Z" fill="#9aa5ad" ${INK}/><path d="M11.8 8.4l2.4 2.4-6.6 9.2q-1 1.4-2.4.4Q3.8 19.4 4.8 18Z" fill="#8a5a34" ${INK}/><path d="M17.6 12.6l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9Z" fill="#f2c94c" ${INK}/>`,
+  support:`<path d="M12 19.6Q5 15 5 10.4Q5 7.2 8 7.2Q10.2 7.2 12 9.2Q13.8 7.2 16 7.2Q19 7.2 19 10.4Q19 15 12 19.6Z" fill="#d95f4b" ${INK}/><path d="M3.4 20.8h17.2" stroke="#5da85f" stroke-width="2.4" stroke-linecap="round"/><path d="M16.6 4.6Q19.4 3.2 20.6 4.4Q19.6 7 17 7Z" fill="#5da85f" ${INK}/>`,
+  sun:`<circle cx="12" cy="12" r="4.4" fill="#f2c94c" ${INK}/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.4 5.4l2.2 2.2M16.4 16.4l2.2 2.2M18.6 5.4l-2.2 2.2M7.6 16.4l-2.2 2.2" stroke="#d97b36" stroke-width="2.2" stroke-linecap="round"/>`,
+  moon:`<path d="M19.8 15.4A8.4 8.4 0 1 1 8.6 4.2a6.8 6.8 0 0 0 11.2 11.2Z" fill="#e9d8a6" ${INK}/><path d="M17.4 3.6l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8Z" fill="#d97b36" ${INK}/>`,
 };
 const FACTION_ICON={cat:"cat",bird:"bird",alliance:"alliance",vagabond:"vagabond"};
 const SUIT_ICON={fox:"fox",rabbit:"rabbit",mouse:"mouse",bird:"bird",any:"star"};
@@ -3356,53 +3364,59 @@ function renderMap(){
   const svg=$("#map");const mp=myPrompt();
   const highlights=mp?mp.highlights:[];
   const wrapEl=$("#mapwrap");
+  const portrait=window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches;
   const mapSig=JSON.stringify([VIEW.mapType,VIEW.clearings,
     VIEW.players.map(p=>[p.faction,p.f&&p.f.loc,p.f&&p.f.setupDone]),VIEW.round,
     mp?mp.kind+":"+highlights.join(","):"",
-    wrapEl.clientWidth,wrapEl.clientHeight,
-    window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches]);
+    wrapEl.clientWidth,wrapEl.clientHeight,portrait]);
   if(mapSig===renderMap._sig&&svg.childElementCount)return;
   renderMap._sig=mapSig;
-  // Điện thoại dọc: chuyển vị tọa độ (x↔y) để bản đồ thành 3 cột × 4 hàng,
-  // vừa khung dọc và chữ vẫn đứng thẳng; quan hệ kề nhau không đổi.
-  const portrait=window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches;
-  const baseW=portrait?700:1000,baseH=portrait?1000:700;
-  // Mở rộng khung vẽ theo tỉ lệ màn hình để rừng tràn trọn màn hình,
-  // 12 khu luôn nằm trọn trong khung, không bị cắt góc.
-  const wrap=$("#mapwrap");
-  const aspect=Math.max(.3,(wrap.clientWidth||baseW)/Math.max(1,wrap.clientHeight||baseH));
+  /* Khung bản đồ 1000×720 giữ nguyên hướng ở cả dọc lẫn ngang như ảnh
+     tham chiếu (sông chảy từ trên giữa xuống rồi rẽ trái ở đáy);
+     khung vẽ mở rộng theo tỉ lệ màn hình, rừng tràn ra ngoài mép. */
+  const baseW=1000,baseH=720;
+  const aspect=Math.max(.3,(wrapEl.clientWidth||baseW)/Math.max(1,wrapEl.clientHeight||baseH));
   let vbW=baseW,vbH=baseH;
   if(aspect>baseW/baseH)vbW=baseH*aspect;else vbH=baseW/aspect;
-  const margin=portrait?1.02:1.18;
+  const margin=portrait?0.95:1.05;
   vbW*=margin;vbH*=margin;
-  // Chừa vùng đáy cho bảng phe/bài/vật phẩm: đẩy nội dung bản đồ lên
-  // để hàng khu dưới cùng không bị các bảng che mất.
-  vbH*=portrait?1.0:1.2;
+  const widePhone=!portrait&&aspect>1.9; // điện thoại ngang: ưu tiên hàng khu dưới
+  vbH*=portrait?1:(widePhone?1.14:1.3);
   const vbX=(baseW-vbW)/2;
-  const vbY=(baseH-vbH)/2+vbH*(portrait?0.125:0.075);
+  const vbY=(baseH-vbH)/2+vbH*(portrait?0.06:(widePhone?0.13:0.08));
   svg.setAttribute("viewBox",vbX.toFixed(1)+" "+vbY.toFixed(1)+" "+vbW.toFixed(1)+" "+vbH.toFixed(1));
-  const P=(x,y)=>portrait?{x:y,y:x}:{x,y};
-  const nodes=MAP_NODES.map(m=>P(m.x,m.y));
-  const forests=FORESTS.map(f=>P(f.x,f.y));
+  const nodes=MAP_NODES,forests=FORESTS;
   const winter=VIEW.mapType==="winter";
-  // bảng màu truyện tranh ấm; mùa đông lạnh và phủ tuyết rõ rệt
   const PAL=winter?{
-    ground1:"#5d7263",ground2:"#33463a",canopy:["#2e4a3c","#3a5a48","#476b54","#557a60"],
-    accent:["#7d9b8a","#93b3a0"],cap:"#eef4f2",rock:"#8d8578",rockDark:"#6d6455",
-    river:"#8fc3dd",riverDeep:"#5f97b5",bank:"#cfc4a8",
+    ground1:"#7d8b7c",ground2:"#4c5d50",patch:["#8b9a86","#6d7f6e","#97a48d"],
+    pine:["#223f36","#2c4f42","#38604e","#47755c"],pineBase:"#2a4a3e",
+    autumn:["#a85a3a","#b97a3e","#c29a4a","#96503a"],cap:"#eef4f2",
+    rock:"#8d8578",rockDark:"#655c4e",river:"#a9cddd",riverDeep:"#6d9db8",bank:"#c9bda0",
   }:{
-    ground1:"#6d7a35",ground2:"#3d5226",canopy:["#2c4f2a","#38602f","#47743a","#59884a"],
-    accent:["#c96a2c","#d98e35","#b5502a","#e0aa3e"],cap:null,rock:"#b08a5e",rockDark:"#8a6844",
-    river:"#7fb2c4",riverDeep:"#4f8296",bank:"#d9c08d",
+    ground1:"#b3a06e",ground2:"#7d7f55",patch:["#a39a72","#7f855c","#b0a37c","#8a8a62"],
+    pine:["#1f3d2c","#294e36","#356141","#43754e"],pineBase:"#274a34",
+    autumn:["#c8552e","#d97b36","#e0a83c","#b8432a","#e5bc4e"],cap:null,
+    rock:"#9a8a76",rockDark:"#6f604c",river:"#8fd0ee",riverDeep:"#3f8fc4",bank:"#d3ba8a",
   };
-  // số ngẫu nhiên có hạt giống: bản đồ ổn định giữa các lần vẽ lại
   let seed=winter?987654:1234567;
   const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
-  const nearClearing=(x,y,d)=>nodes.some(n=>(n.x-x)*(n.x-x)+(n.y-y)*(n.y-y)<d*d)||
-    forests.some(f=>(f.x-x)*(f.x-x)+(f.y-y)*(f.y-y)<(d*.8)*(d*.8));
-  // Nền rừng tĩnh (hàng nghìn tán cây) được cache theo mùa/kích thước;
-  // mỗi lần cập nhật chỉ vẽ lại khu, quân và công trình.
-  const bgKey=[portrait,winter,Math.round(vbX),Math.round(vbY),
+  const nearNode=(x,y,d)=>nodes.some(n=>(n.x-x)*(n.x-x)+(n.y-y)*(n.y-y)<d*d);
+  /* Sông: từ mép trên giữa, uốn qua giữa bản đồ, qua cầu gỗ rồi rẽ
+     trái dọc đáy về góc dưới trái — đúng dòng chảy trong ảnh. */
+  const riverPts=[[600,-60],[575,45],[525,105],[462,168],[458,232],[525,282],
+    [628,305],[650,362],[598,425],[572,495],[505,532],[385,505],[255,518],
+    [150,535],[58,600],[-60,690]];
+  const smooth=pts=>{
+    let d=`M${pts[0][0]},${pts[0][1]}`;
+    for(let i=1;i<pts.length-1;i++){
+      const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;
+      d+=` Q${pts[i][0]},${pts[i][1]} ${mx},${my}`;
+    }
+    return d+` L${pts[pts.length-1][0]},${pts[pts.length-1][1]}`;
+  };
+  const riverD=smooth(riverPts);
+  const nearRiver=(x,y,d)=>riverPts.some(([rx,ry])=>(rx-x)*(rx-x)+(ry-y)*(ry-y)<d*d);
+  const bgKey=[winter,Math.round(vbX),Math.round(vbY),
     Math.round(vbW),Math.round(vbH)].join("|");
   let h;
   if(mapBgCache.key===bgKey){h=mapBgCache.prefix;}
@@ -3411,128 +3425,178 @@ function renderMap(){
     <radialGradient id="ground" cx="50%" cy="42%" r="85%">
       <stop offset="0%" stop-color="${PAL.ground1}"/><stop offset="100%" stop-color="${PAL.ground2}"/>
     </radialGradient>
-    <radialGradient id="clearingGrad" cx="50%" cy="40%" r="75%">
-      <stop offset="0%" stop-color="#f6e7bd"/><stop offset="70%" stop-color="#ecd7a4"/>
-      <stop offset="100%" stop-color="#ddbd7e"/>
-    </radialGradient>
-    <radialGradient id="warmLight" cx="50%" cy="38%" r="70%">
-      <stop offset="0%" stop-color="#ffe9b0" stop-opacity=".28"/>
-      <stop offset="60%" stop-color="#ffe9b0" stop-opacity=".06"/>
-      <stop offset="100%" stop-color="#1c2a12" stop-opacity=".34"/>
+    <radialGradient id="warmLight" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#ffe9b0" stop-opacity=".16"/>
+      <stop offset="65%" stop-color="#ffe9b0" stop-opacity=".03"/>
+      <stop offset="100%" stop-color="#1c2a12" stop-opacity=".26"/>
     </radialGradient>
   </defs>
   <rect x="${vbX-4}" y="${vbY-4}" width="${vbW+8}" height="${vbH+8}" fill="url(#ground)"/>`;
-  // vách đá / địa hình quanh rìa bản đồ
-  const cliff=(cx,cy,r,rot)=>{
-    let pts="";
-    for(let i=0;i<8;i++){const a=rot+i*Math.PI/4,rr=r*(0.72+((i*37)%10)/22);
-      pts+=(cx+Math.cos(a)*rr*1.35).toFixed(0)+","+(cy+Math.sin(a)*rr*.72).toFixed(0)+" ";}
-    return `<polygon points="${pts}" fill="${PAL.rock}" opacity=".9"/>
-      <polygon points="${pts}" fill="none" stroke="${PAL.rockDark}" stroke-width="3" opacity=".55"
-        transform="translate(0,${(r*.16).toFixed(0)}) scale(.96) translate(${(cx*.04).toFixed(0)},${(cy*.04).toFixed(0)})"/>`;
-  };
-  const edgePts=[];
-  for(let x=vbX+40;x<vbX+vbW;x+=150){edgePts.push([x,vbY+16]);edgePts.push([x+70,vbY+vbH-14]);}
-  for(let y=vbY+90;y<vbY+vbH-40;y+=150){edgePts.push([vbX+14,y]);edgePts.push([vbX+vbW-14,y+70]);}
-  const cliffHtml=edgePts.map(([x,y],i)=>cliff(x,y,52+(i%3)*16,i*1.3)).join("");
-  // tán cây nhiều lớp: lớp sau to sẫm, lớp trước nhỏ sáng, điểm màu mùa
-  const tree=(x,y,r,layer)=>{
-    const accent=rnd()<.09;
-    const col=PAL.canopy[Math.min(3,layer+Math.floor(rnd()*2))];
-    let t=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="${col}"/>`;
-    t+=`<circle cx="${(x+r*.55).toFixed(0)}" cy="${(y+r*.3).toFixed(0)}" r="${(r*.72).toFixed(0)}" fill="${col}"/>`;
-    t+=`<circle cx="${(x-r*.34).toFixed(0)}" cy="${(y-r*.38).toFixed(0)}" r="${(r*.58).toFixed(0)}"
-      fill="${accent?PAL.accent[Math.floor(rnd()*PAL.accent.length)]:PAL.canopy[Math.min(3,layer+1)]}" opacity=".85"/>`;
-    if(PAL.cap)t+=`<circle cx="${(x-r*.3).toFixed(0)}" cy="${(y-r*.44).toFixed(0)}" r="${(r*.27).toFixed(0)}"
-      fill="${PAL.cap}" opacity=".75"/>`;
+  // mảng đất trống màu rêu/cát loang như tranh
+  for(let i=0;i<70;i++){
+    const x=vbX+rnd()*vbW,y=vbY+rnd()*vbH,rx=40+rnd()*130,ry=rx*(.32+rnd()*.3);
+    h+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}"
+      fill="${PAL.patch[Math.floor(rnd()*PAL.patch.length)]}" opacity="${(.16+rnd()*.2).toFixed(2)}"
+      transform="rotate(${(rnd()*50-25).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;
+  }
+  /* Khối rừng thông sẫm giữa các khu, đúng các mảng rừng trong ảnh:
+     dải trái, băng trên, khối giữa trái/giữa/phải, rừng đáy. */
+  const forestPolys=[
+    [[-80,-80],[55,-80],[72,180],[45,420],[78,800],[-80,800]],
+    [[165,88],[505,72],[545,125],[455,192],[300,208],[185,165]],
+    [[585,150],[875,185],[855,262],[625,268],[545,215]],
+    [[135,245],[375,240],[422,360],[355,458],[185,448],[122,355]],
+    [[435,270],[615,285],[638,420],[490,472],[382,395]],
+    [[675,305],[875,315],[898,465],[720,482],[652,400]],
+    [[195,525],[435,515],[468,642],[260,705],[168,628]],
+    [[495,578],[758,555],[818,740],[515,740]],
+    [[885,470],[1080,448],[1080,800],[902,725]],
+    [[620,-80],[1080,-80],[1080,60],[760,40],[650,10]],
+  ];
+  const inPoly=(x,y,poly)=>{let inside=false;
+    for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const[xi,yi]=poly[i],[xj,yj]=poly[j];
+      if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}
+    return inside;};
+  const inForest=(x,y)=>forestPolys.some(p=>inPoly(x,y,p));
+  for(const poly of forestPolys)
+    h+=`<polygon points="${poly.map(p=>p.join(",")).join(" ")}" fill="${PAL.pineBase}" opacity=".92"/>`;
+  // cây thông vẽ tay: thân + ba tầng tán tam giác, nét mực mảnh
+  const pine=(x,y,s)=>{
+    const col=PAL.pine[Math.floor(rnd()*PAL.pine.length)];
+    const w=s*.62;
+    let t=`<path d="M${x.toFixed(1)},${(y-s).toFixed(1)} L${(x+w*.55).toFixed(1)},${(y-s*.42).toFixed(1)} L${(x+w*.3).toFixed(1)},${(y-s*.42).toFixed(1)} L${(x+w).toFixed(1)},${(y+s*.08).toFixed(1)} L${(x+w*.42).toFixed(1)},${(y+s*.08).toFixed(1)} L${(x+w*1.18).toFixed(1)},${(y+s*.62).toFixed(1)} L${(x+2).toFixed(1)},${(y+s*.62).toFixed(1)} L${(x+2).toFixed(1)},${(y+s*.85).toFixed(1)} L${(x-2).toFixed(1)},${(y+s*.85).toFixed(1)} L${(x-2).toFixed(1)},${(y+s*.62).toFixed(1)} L${(x-w*1.18).toFixed(1)},${(y+s*.62).toFixed(1)} L${(x-w*.42).toFixed(1)},${(y+s*.08).toFixed(1)} L${(x-w).toFixed(1)},${(y+s*.08).toFixed(1)} L${(x-w*.3).toFixed(1)},${(y-s*.42).toFixed(1)} L${(x-w*.55).toFixed(1)},${(y-s*.42).toFixed(1)}Z"
+      fill="${col}" stroke="rgba(18,32,20,.45)" stroke-width=".8" stroke-linejoin="round"/>`;
+    if(PAL.cap)t+=`<path d="M${x.toFixed(1)},${(y-s).toFixed(1)} L${(x+w*.3).toFixed(1)},${(y-s*.62).toFixed(1)} L${(x-w*.3).toFixed(1)},${(y-s*.62).toFixed(1)}Z" fill="${PAL.cap}" opacity=".8"/>`;
     return t;
   };
-  const areaScale=(vbW*vbH)/(1000*700);
-  [[0,34,50,130],[1,22,34,180],[2,12,22,230]].forEach(([layer,rMin,rMax,count])=>{
-    const n=Math.round(count*areaScale);
-    for(let i=0;i<n;i++){
-      const x=vbX+rnd()*vbW,y=vbY+rnd()*vbH,r=rMin+rnd()*(rMax-rMin);
-      if(layer===2&&nearClearing(x,y,64))continue;
-      if(layer===1&&nearClearing(x,y,50))continue;
-      h+=tree(x,y,r,layer);
-    }
-  });
-  h+=cliffHtml;
-  // sông uốn qua rừng
-  const riverPts=[[-460,520],[-200,448],[40,512],[240,428],[455,500],[665,420],[880,498],[1140,432],[1460,512]]
-    .map(([x,y])=>P(x,y));
-  const smooth=pts=>{
-    let d=`M${pts[0].x},${pts[0].y}`;
-    for(let i=1;i<pts.length-1;i++){
-      const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
-      d+=` Q${pts[i].x},${pts[i].y} ${mx},${my}`;
-    }
-    return d+` L${pts[pts.length-1].x},${pts[pts.length-1].y}`;
-  };
-  const riverD=smooth(riverPts);
-  h+=`<path d="${riverD}" fill="none" stroke="${PAL.bank}" stroke-width="31" stroke-linecap="round" opacity=".85"/>
-    <path d="${riverD}" fill="none" stroke="${PAL.riverDeep}" stroke-width="23" stroke-linecap="round"/>
-    <path d="${riverD}" fill="none" stroke="${PAL.river}" stroke-width="16" stroke-linecap="round"/>
-    <path d="${riverD}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"
-      stroke-dasharray="1 26" opacity=".55"/>`;
-  // cầu gỗ nhỏ bắc qua sông
-  const bridge=P(560,458);
-  h+=`<g transform="translate(${bridge.x},${bridge.y}) rotate(${portrait?90:8})">
-    ${[-16,-8,0,8,16].map(dx=>`<rect x="${dx-3.4}" y="-21" width="6.8" height="42" rx="2"
-      fill="#9a6b3a" stroke="#5b3a1a" stroke-width="1.4"/>`).join("")}
-    <rect x="-22" y="-23" width="44" height="5" rx="2.4" fill="#7a5228"/>
-    <rect x="-22" y="18" width="44" height="5" rx="2.4" fill="#7a5228"/></g>`;
-  // chi tiết nhỏ: bụi cây, đá, hoa
-  for(let i=0;i<Math.round(90*areaScale);i++){
+  const treePts=[];
+  for(let i=0;i<5200&&treePts.length<1150;i++){
     const x=vbX+rnd()*vbW,y=vbY+rnd()*vbH;
-    if(nearClearing(x,y,70))continue;
+    const outside=x<-10||x>1010||y<-10||y>730;
+    if(!outside&&!inForest(x,y))continue;
+    if(nearNode(x,y,74)||nearRiver(x,y,40))continue;
+    if(forests.some(f=>(f.x-x)*(f.x-x)+(f.y-y)*(f.y-y)<34*34))continue;
+    treePts.push([x,y,13+rnd()*15]);
+  }
+  treePts.sort((a,b)=>a[1]-b[1]);
+  for(const[x,y,s]of treePts)h+=pine(x,y,s);
+  // núi đá xám nâu ở rìa phải + mỏm đá rải rác
+  const mountain=(pts,facets)=>`<polygon points="${pts}" fill="${PAL.rock}"
+      stroke="${PAL.rockDark}" stroke-width="2.4" stroke-linejoin="round"/>`+
+    facets.map(f=>`<path d="${f}" fill="none" stroke="${PAL.rockDark}" stroke-width="2" opacity=".65"/>`).join("");
+  h+=mountain("928,252 985,300 1015,392 975,438 932,398 918,322",
+    ["M955,292 L972,392","M928,340 L975,362","M985,300 L950,398"]);
+  h+=mountain("948,486 992,528 1018,610 982,664 940,600 934,536",
+    ["M970,526 L978,632","M948,562 L1002,588","M992,528 L956,610","M940,600 L1006,626"]);
+  const boulder=(x,y,r)=>`<polygon points="${x-r},${y+r*.6} ${x-r*.5},${y-r*.7} ${x+r*.4},${y-r} ${x+r},${y+r*.2} ${x+r*.5},${y+r*.7}"
+    fill="${PAL.rock}" stroke="${PAL.rockDark}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  [[700,58,17],[742,84,12],[798,66,20],[852,96,13],[150,34,15],[196,52,11],
+   [262,150,13],[838,520,14],[120,470,12],[700,120,11],[455,600,12],[90,640,13]
+  ].forEach(([x,y,r])=>{h+=boulder(x,y,r);});
+  // sông + bờ cát + vệt nước chảy
+  h+=`<path d="${riverD}" fill="none" stroke="${PAL.bank}" stroke-width="40" stroke-linecap="round" opacity=".8"/>
+    <path d="${riverD}" fill="none" stroke="${PAL.riverDeep}" stroke-width="31" stroke-linecap="round"/>
+    <path d="${riverD}" fill="none" stroke="${PAL.river}" stroke-width="23" stroke-linecap="round"/>
+    <path d="${riverD}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"
+      stroke-dasharray="14 30" opacity=".5"/>`;
+  // cầu đá vòm phía trên, cầu gỗ phía dưới như trong ảnh
+  h+=`<g transform="translate(498,132) rotate(-38)">
+      ${[-24,-15,-6,3,12,21].map(dx=>`<rect x="${dx-3.8}" y="-22" width="7.6" height="44" rx="2"
+        fill="#a97c4c" stroke="#54381c" stroke-width="1.4"/>`).join("")}
+      <rect x="-30" y="-24" width="60" height="5.4" rx="2.4" fill="#7a552e"/>
+      <rect x="-30" y="19" width="60" height="5.4" rx="2.4" fill="#7a552e"/></g>
+    <g transform="translate(580,442) rotate(14)">
+      ${[-18,-9,0,9,18].map(dx=>`<rect x="${dx-3.6}" y="-24" width="7.2" height="48" rx="2"
+        fill="#8a6844" stroke="#54381c" stroke-width="1.4"/>`).join("")}
+      <rect x="-25" y="-26" width="50" height="5.4" rx="2.4" fill="#6f4f2a"/>
+      <rect x="-25" y="21" width="50" height="5.4" rx="2.4" fill="#6f4f2a"/></g>`;
+  // cây mùa thu tròn tán: cụm quanh các làng và khoảng trống
+  const autumnTree=(x,y,r)=>{
+    const col=PAL.autumn[Math.floor(rnd()*PAL.autumn.length)];
+    return `<path d="M${x},${y+r*.5} L${x},${y+r*1.25}" stroke="#5b4230" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="rgba(74,44,24,.5)" stroke-width="1.2"/>
+      <circle cx="${(x-r*.45).toFixed(1)}" cy="${(y+r*.28).toFixed(1)}" r="${(r*.66).toFixed(1)}" fill="${col}" opacity=".9"/>
+      <circle cx="${(x+r*.42).toFixed(1)}" cy="${(y-r*.3).toFixed(1)}" r="${(r*.58).toFixed(1)}"
+        fill="${PAL.autumn[Math.floor(rnd()*PAL.autumn.length)]}" opacity=".85"/>`;
+  };
+  const clusters=[[178,66],[238,96],[492,44],[812,118],[852,140],[36,238],[58,262],
+    [368,168],[398,150],[716,300],[748,326],[858,300],[238,356],[268,382],
+    [92,492],[128,520],[478,452],[508,478],[726,520],[762,548],[292,648],
+    [468,648],[498,624],[902,660],[940,690],[660,88],[330,64],[590,640]];
+  for(const[cx,cy]of clusters){
+    const n=3+Math.floor(rnd()*3);
+    for(let i=0;i<n;i++){
+      const x=cx+(rnd()*44-22),y=cy+(rnd()*26-13);
+      if(nearNode(x,y,58)||nearRiver(x,y,30))continue;
+      h+=autumnTree(x,y,10+rnd()*8);
+    }
+  }
+  // bụi cỏ, hoa nhỏ, đá vụn trên khoảng trống
+  for(let i=0;i<130;i++){
+    const x=vbX+rnd()*vbW,y=vbY+rnd()*vbH;
+    if(nearNode(x,y,66)||nearRiver(x,y,30)||inForest(x,y))continue;
     const k=rnd();
-    if(k<.45)h+=`<g fill="${PAL.canopy[3]}"><circle cx="${x}" cy="${y}" r="${5+rnd()*5}"/>
-      <circle cx="${x+7}" cy="${y+2}" r="${4+rnd()*4}"/><circle cx="${x-7}" cy="${y+2}" r="${4+rnd()*4}"/></g>`;
-    else if(k<.75)h+=`<polygon points="${x-7},${y+4} ${x-2},${y-5} ${x+6},${y-3} ${x+8},${y+4}"
-      fill="${PAL.rock}" opacity=".9"/>`;
+    if(k<.5)h+=`<path d="M${x},${y} q2,-9 5,-11 M${x+5},${y} q0,-10 -3,-13 M${x-5},${y} q-1,-8 -5,-10"
+      fill="none" stroke="${PAL.pine[3]}" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+    else if(k<.8)h+=boulder(x,y,4+rnd()*5);
     else{const fc=winter?"#ffffff":["#e8e3f2","#f2c94c","#e88ca0"][Math.floor(rnd()*3)];
       h+=`<g fill="${fc}">${[0,72,144,216,288].map(a=>
-        `<circle cx="${(x+Math.cos(a*Math.PI/180)*3.4).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*3.4).toFixed(1)}" r="2.6"/>`).join("")}
-        <circle cx="${x}" cy="${y}" r="2" fill="#e8a13a"/></g>`;}
+        `<circle cx="${(x+Math.cos(a*Math.PI/180)*3.2).toFixed(1)}" cy="${(y+Math.sin(a*Math.PI/180)*3.2).toFixed(1)}" r="2.4"/>`).join("")}
+        <circle cx="${x}" cy="${y}" r="1.9" fill="#e8a13a"/></g>`;}
   }
   mapBgCache={key:bgKey,prefix:h};
   }
-  // rừng (ô Lang Thang đứng) — cụm tán sẫm có nhãn
+  /* Đường mòn chấm trắng cong nhẹ nối các khu, vẽ trên rừng như ảnh. */
+  const trail=(A,B,bend)=>{
+    const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+    const dx=B.x-A.x,dy=B.y-A.y,len=Math.max(1,Math.hypot(dx,dy));
+    const cx=mx-dy/len*bend,cy=my+dx/len*bend;
+    return `M${A.x},${A.y} Q${cx.toFixed(1)},${cy.toFixed(1)} ${B.x},${B.y}`;
+  };
+  MAP_EDGES.forEach(([a,b],i)=>{
+    const d=trail(nodes[a],nodes[b],(i%2?1:-1)*(14+(i*7)%16));
+    h+=`<path d="${d}" fill="none" stroke="rgba(84,64,36,.38)" stroke-width="9" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#f7efdc" stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="0.1 12.5"/>`;
+  });
+  if(winter)RIVER_EDGES.forEach(([a,b],i)=>{
+    const d=trail(nodes[a],nodes[b],(i%2?1:-1)*20);
+    h+=`<path d="${d}" fill="none" stroke="#dff1fb" stroke-width="8" stroke-linecap="round"
+      stroke-dasharray="0.1 15" opacity=".95"/>`;
+  });
+  // nhãn rừng (ô Lang Thang ẩn náu) — thẻ nhỏ giữa khối thông
   forests.forEach((f,i)=>{
     const hl=mp&&mp.kind==="forest"&&highlights.includes(i);
-    let trees="";
-    [[-30,8,21],[0,-14,25],[30,9,21],[-13,17,18],[15,16,18],[0,4,20]].forEach(([dx,dy,r])=>{
-      trees+=`<circle cx="${f.x+dx}" cy="${f.y+dy}" r="${r}" fill="${PAL.canopy[1]}"/>
-        <circle cx="${f.x+dx-r*.32}" cy="${f.y+dy-r*.36}" r="${r*.58}" fill="${PAL.canopy[3]}" opacity=".85"/>`;
-      if(PAL.cap)trees+=`<circle cx="${f.x+dx-r*.28}" cy="${f.y+dy-r*.42}" r="${r*.38}" fill="${PAL.cap}" opacity=".85"/>`;
-    });
     h+=`<g class="clearing ${hl?"hl":""}" data-forest="${i}">
-      <circle class="halo" cx="${f.x}" cy="${f.y}" r="56"/>
-      <ellipse cx="${f.x}" cy="${f.y+6}" rx="60" ry="44" fill="${PAL.canopy[0]}" opacity=".92"/>
-      ${trees}
-      <text x="${f.x}" y="${f.y+44}" text-anchor="middle" font-size="12.5" font-weight="800"
-        fill="#fdf3d8" style="paint-order:stroke" stroke="rgba(28,42,18,.85)" stroke-width="3.5">Rừng ${i+1}</text></g>`;
+      <circle class="halo" cx="${f.x}" cy="${f.y}" r="54"/>
+      <circle cx="${f.x}" cy="${f.y}" r="50" fill="#000" opacity="0"/>
+      <rect x="${f.x-40}" y="${f.y-14}" width="80" height="28" rx="14"
+        fill="rgba(24,44,30,.88)" stroke="#e8d29c" stroke-width="1.6"/>
+      <text x="${f.x}" y="${f.y+6}" text-anchor="middle" font-size="15" font-weight="800"
+        fill="#fdf3d8">Rừng ${i+1}</text></g>`;
   });
-  // đường mòn chấm nối các khu
-  for(const[a,b]of MAP_EDGES){
-    const A=nodes[a],B=nodes[b];
-    h+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="rgba(90,64,32,.4)"
-        stroke-width="10" stroke-linecap="round"/>
-      <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#f3e3b8" stroke-width="5.5"
-        stroke-linecap="round" stroke-dasharray="0.1 13"/>`;
-  }
-  if(winter)for(const[a,b]of RIVER_EDGES){
-    const A=nodes[a],B=nodes[b];
-    h+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#bfe0f2" stroke-width="9"
-      stroke-linecap="round" stroke-dasharray="0.1 15" opacity=".95"/>`;
-  }
-  // khoảng sáng từng khu
-  const blob=(cx,cy,r,seedI)=>{
+  /* Nhà làng gốc từng khu: tường kem khung gỗ, mái màu khác nhau. */
+  const ROOFS=["#c96a35","#d9a441","#8a8f7a","#b5502a","#d9a441","#a85a3a",
+    "#8a8f7a","#d9a441","#e0b84e","#b5502a","#c97b3a","#d9a441"];
+  const house=(x,y,s,roof)=>{
+    return `<g transform="translate(${x},${y}) scale(${s})">
+      <ellipse cx="0" cy="24" rx="34" ry="7" fill="rgba(60,44,20,.3)"/>
+      <rect x="14" y="-34" width="9" height="18" fill="#9a8a76" stroke="#4a3826" stroke-width="1.8"/>
+      <rect x="-26" y="-8" width="52" height="32" fill="#efe3c2" stroke="#4a3826" stroke-width="2.2"/>
+      <path d="M-26,-8 L26,24 M26,-8 L-26,24" stroke="rgba(122,84,44,.55)" stroke-width="2.4"/>
+      <polygon points="-33,-8 0,-36 33,-8" fill="${roof}" stroke="#4a3826" stroke-width="2.4"
+        stroke-linejoin="round"/>
+      <path d="M-33,-8 L33,-8" stroke="#4a3826" stroke-width="2.4"/>
+      <rect x="-6" y="4" width="12" height="20" rx="5" fill="#6f4f2a" stroke="#4a3826" stroke-width="1.8"/>
+      <rect x="-20" y="2" width="9" height="9" fill="#f7d774" stroke="#4a3826" stroke-width="1.6"/>
+      <rect x="12" y="2" width="9" height="9" fill="#f7d774" stroke="#4a3826" stroke-width="1.6"/></g>`;
+  };
+  const blob=(cx,cy,rx,ry,seedI)=>{
     const pts=[];
     for(let i=0;i<10;i++){
-      const a=i*Math.PI/5,rr=r*(0.9+(((seedI*13+i*29)%10)/10)*0.2);
-      pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.92]);
+      const a=i*Math.PI/5,rr=0.9+(((seedI*13+i*29)%10)/10)*0.2;
+      pts.push([cx+Math.cos(a)*rx*rr,cy+Math.sin(a)*ry*rr]);
     }
     let d=`M${((pts[0][0]+pts[9][0])/2).toFixed(1)},${((pts[0][1]+pts[9][1])/2).toFixed(1)}`;
     for(let i=0;i<10;i++){
@@ -3545,57 +3609,67 @@ function renderMap(){
     const n=nodes[i];
     const hl=mp&&(mp.kind==="clearing")&&highlights.includes(i);
     const r=rulerView(i);
+    const houseDx=i%3===2?30:-32;
     h+=`<g class="clearing ${hl?"hl":""}" data-clearing="${i}">
-      <circle class="halo" cx="${n.x}" cy="${n.y}" r="70"/>
-      <path d="${blob(n.x,n.y+4,63,i)}" fill="rgba(60,42,16,.35)"/>
-      <path d="${blob(n.x,n.y,63,i)}" fill="url(#clearingGrad)"
-        stroke="${r?FACTIONS[r].color:"#8a6a38"}" stroke-width="${r?5.5:3}"/>
-      <path d="${blob(n.x,n.y,46,i+40)}" fill="${SUIT_COLOR[c.suit]}" opacity=".3"/>
-      ${iconPath(SUIT_ICON[c.suit],n.x,n.y-19,29,SUIT_DARK[c.suit])}
-      <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3d2a12"
-        style="paint-order:stroke" stroke="rgba(246,231,189,.9)" stroke-width="3">Khu ${i+1} · ${SUITS[c.suit]}</text>`;
-    // ô xây dựng: công trình có hình riêng, tàn tích mái vòm vỡ
-    let bx=n.x-((c.slots-1)*17);
+      <circle class="halo" cx="${n.x}" cy="${n.y}" r="74"/>
+      <path d="${blob(n.x,n.y+4,80,60,i)}" fill="#dcbf86" opacity=".62"
+        stroke="${r?FACTIONS[r].color:"rgba(90,70,40,.55)"}" stroke-width="${r?5:2.4}"/>
+      ${house(n.x+houseDx,n.y-14,i%2?0.92:1.04,ROOFS[i])}
+      <circle cx="${n.x-houseDx*1.25}" cy="${n.y-26}" r="17" fill="#f7e8c3"
+        stroke="#fff8ec" stroke-width="2.4"/>
+      ${iconPath(SUIT_ICON[c.suit],n.x-houseDx*1.25,n.y-26,22,SUIT_DARK[c.suit])}`;
+    // ô xây dựng viền trắng như ảnh; công trình tô màu phe, tàn tích xám
+    let bx=n.x-((c.slots-1)*18);
     for(let s=0;s<c.slots;s++){
       const b=c.buildings[s];
       if(b){
         const bc=FACTIONS[b.faction].color;
         const frame=b.faction==="bird"
-          ?`<circle cx="${bx}" cy="${n.y+24}" r="15.5" fill="${bc}" stroke="#3d2a12" stroke-width="1.8"/>`
+          ?`<circle cx="${bx}" cy="${n.y+30}" r="16" fill="${bc}" stroke="#fff8ec" stroke-width="2.2"/>`
           :b.faction==="alliance"
-          ?`<path d="M${bx},${n.y+8} L${bx+16},${n.y+24} L${bx},${n.y+40} L${bx-16},${n.y+24}Z" fill="${bc}" stroke="#3d2a12" stroke-width="1.8"/>`
-          :`<rect x="${bx-15}" y="${n.y+11}" width="30" height="26" rx="5" fill="${bc}" stroke="#3d2a12" stroke-width="1.8"/>`;
+          ?`<path d="M${bx},${n.y+13} L${bx+17},${n.y+30} L${bx},${n.y+47} L${bx-17},${n.y+30}Z" fill="${bc}" stroke="#fff8ec" stroke-width="2.2"/>`
+          :`<rect x="${bx-16}" y="${n.y+14}" width="32" height="32" rx="4" fill="${bc}" stroke="#fff8ec" stroke-width="2.2"/>`;
         h+=`<g><title>${esc(buildingName(b))} — ${esc(FACTIONS[b.faction].name)}</title>
-          ${frame}${iconPath(b.type,bx,n.y+24,20,"#fff8ec")}</g>`;
+          ${frame}${iconPath(b.type,bx,n.y+30,21,"#fff8ec")}</g>`;
       }
       else if(c.ruin&&s===c.buildings.length)
-        h+=`<g><title>Tàn tích</title>
-          <rect x="${bx-15}" y="${n.y+11}" width="30" height="26" rx="6" fill="#8d8577" stroke="#55504a" stroke-width="1.6"/>
-          ${iconPath("ruin",bx,n.y+24,20,"#f3ead8")}</g>`;
-      else h+=`<rect x="${bx-15}" y="${n.y+11}" width="30" height="26" rx="6" fill="rgba(255,252,240,.35)"
-          stroke="#8a6a38" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-      bx+=34;
+        h+=`<g><title>Tàn tích — có vật phẩm úp bên dưới, Lone Wanderer dùng Đuốc để khám phá</title>
+          <rect x="${bx-17}" y="${n.y+13}" width="34" height="34" rx="4" fill="#5d574c" stroke="#fff8ec" stroke-width="2.4"/>
+          <path d="M${bx-17},${n.y+22} h34 M${bx-8},${n.y+13} v9 M${bx+7},${n.y+13} v9" stroke="rgba(255,248,236,.35)" stroke-width="1.6"/>
+          ${iconPath("ruin",bx-3,n.y+31,22,"#f3ead8")}
+          <g transform="rotate(12 ${bx+12} ${n.y+42})">
+            <rect x="${bx+5}" y="${n.y+33}" width="14" height="18" rx="2.5" fill="#7a4d8c" stroke="#fff8ec" stroke-width="1.8"/>
+            <text x="${bx+12}" y="${n.y+47}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff8ec">?</text></g></g>`;
+      else h+=`<rect x="${bx-16}" y="${n.y+14}" width="32" height="32" rx="4" fill="rgba(255,252,240,.28)"
+          stroke="#fff8ec" stroke-width="2.2"/>`;
+      bx+=36;
     }
-    // token: pháo đài, thiện cảm, gỗ — gom theo loại kèm số lượng
+    // thẻ tên khu dưới ô xây dựng
+    const label=`Khu ${i+1} · ${SUITS[c.suit]}`;
+    const lw=label.length*8.8+18;
+    h+=`<rect x="${(n.x-lw/2).toFixed(1)}" y="${n.y+50}" width="${lw.toFixed(1)}" height="24" rx="12"
+        fill="rgba(247,232,195,.94)" stroke="#8a6a38" stroke-width="1.5"/>
+      <text x="${n.x}" y="${n.y+67}" text-anchor="middle" font-size="15" font-weight="800"
+        fill="#3d2a12">${label}</text>`;
+    // token pháo đài/thiện cảm/gỗ xếp dọc mép phải khu
     const tokenKinds=[["keep","#d96c2c","Pháo Đài"],["sympathy","#4d8a4f","Thiện cảm"],["wood","#96631f","Gỗ"]];
     const presentTokens=tokenKinds.filter(([t])=>c.tokens.some(tk=>tk.type===t));
-    let tx=n.x-(presentTokens.length-1)*15;
-    for(const[t,color,label]of presentTokens){
+    presentTokens.forEach(([t,color,label2],ti)=>{
       const cnt=c.tokens.filter(tk=>tk.type===t).length;
-      h+=`<g><title>${label}${cnt>1?" × "+cnt:""}</title>
-        <circle cx="${tx}" cy="${n.y+49}" r="11.5" fill="${color}" stroke="#fff8ec" stroke-width="2"/>
-        ${iconPath(t,tx,n.y+49,16,"#fff8ec")}
-        ${cnt>1?`<circle cx="${tx+10}" cy="${n.y+40}" r="7.5" fill="#3d2a12" stroke="#fff8ec" stroke-width="1.6"/>
-          <text x="${tx+10}" y="${n.y+44}" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd166">${cnt}</text>`:""}
+      const tx=n.x+58,ty=n.y+2+ti*27;
+      h+=`<g><title>${label2}${cnt>1?" × "+cnt:""}</title>
+        <circle cx="${tx}" cy="${ty}" r="11.5" fill="${color}" stroke="#fff8ec" stroke-width="2"/>
+        ${iconPath(t,tx,ty,16,"#fff8ec")}
+        ${cnt>1?`<circle cx="${tx+10}" cy="${ty-9}" r="7.5" fill="#3d2a12" stroke="#fff8ec" stroke-width="1.6"/>
+          <text x="${tx+10}" y="${ty-5}" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd166">${cnt}</text>`:""}
         </g>`;
-      tx+=30;
-    }
-    // quân cờ từng phe: thân quân + đầu tròn + huy hiệu số quân
+    });
+    // quân cờ từng phe hàng trên, huy hiệu số quân rõ
     const present=VIEW.players.filter(p=>p.faction!=="vagabond"&&(c.warriors[p.faction]||0)>0);
     let wx=n.x-(present.length-1)*19;
     for(const p of present){
       const cnt=c.warriors[p.faction],col=FACTIONS[p.faction].color;
-      h+=`<g transform="translate(${wx},${n.y-45})"><title>${esc(FACTIONS[p.faction].name)}: ${cnt} quân</title>
+      h+=`<g transform="translate(${wx},${n.y-56})"><title>${esc(FACTIONS[p.faction].name)}: ${cnt} quân</title>
         <ellipse cx="0" cy="16" rx="13" ry="3.6" fill="rgba(60,42,16,.35)"/>
         ${warriorShape(p.faction,col)}
         <circle cx="13" cy="12" r="8.5" fill="#3d2a12" stroke="#fff8ec" stroke-width="1.8"/>
@@ -3604,17 +3678,16 @@ function renderMap(){
     }
     h+=`</g>`;
   });
-  // quân cờ Lang Thang: thẻ hình thoi tím
+  // quân cờ Lang Thang
   const vag=VIEW.players.find(p=>p.faction==="vagabond"&&(p.f.setupDone||VIEW.round>0));
   if(vag){
     const pos=vag.f.loc.type==="forest"?forests[vag.f.loc.id]:nodes[vag.f.loc.id];
-    const yOff=vag.f.loc.type==="forest"?-6:-47;
-    const vx=pos.x+(vag.f.loc.type==="forest"?0:44);
+    const yOff=vag.f.loc.type==="forest"?-34:-58;
+    const vx=pos.x+(vag.f.loc.type==="forest"?0:56);
     h+=`<g transform="translate(${vx},${pos.y+yOff})"><title>Lone Wanderer (gấu mèo)</title>
       <ellipse cx="0" cy="16" rx="13" ry="3.6" fill="rgba(60,42,16,.35)"/>
       ${warriorShape("vagabond","#9b7ec8")}</g>`;
   }
-  // ánh sáng ấm phủ toàn cảnh
   h+=`<rect x="${vbX-4}" y="${vbY-4}" width="${vbW+8}" height="${vbH+8}" fill="url(#warmLight)" pointer-events="none"/>`;
   // Dựng SVG qua DOMParser để giữ đúng namespace (innerHTML làm mất
   // namespace SVG qua lớp hiển thị và bản đồ thành trống).
@@ -4068,8 +4141,11 @@ function backToLobby(){
   gameGen++;
   for(const a of Object.values(pendingAsks))a.reject({aborted:true});
   pendingAsks={};clearAnnouncements();
-  if(MODE==="host"&&roomChannel)
+  if(MODE==="host"&&roomChannel){
+    LOBBY.online.started=false;
     roomChannel.send({type:"broadcast",event:"msg",payload:{type:"ended"}});
+    broadcastLobby();
+  }
   G=null;VIEW=null;STARTING=false;drawerOpen=false;drawerCollapsed=false;renderDrawer();
   promptCollapsed=false;
   closeModal();
@@ -4344,27 +4420,38 @@ function renderOnlineLobby(){
       <input type="text" id="join-code" placeholder="MÃ PHÒNG" maxlength="6"
         style="width:130px;text-transform:uppercase">
       <button data-act="join-room">Vào phòng</button></div>
-    <p class="muted">Người tạo phòng là máy chủ ván đấu, cần giữ trang mở suốt ván. Ghế trống do máy chơi thay. Mất kết nối thì vào lại bằng đúng tên và mã phòng để nhận lại ghế.</p>
+    <p class="muted">Người tạo phòng là máy chủ ván đấu và là người chọn phe cho mọi ghế. Ghế trống do máy chơi thay. Mất kết nối thì vào lại bằng đúng tên và mã phòng để nhận lại ghế.</p>
   </div>`;
   const isHost=o.role==="host";
+  if(!isHost&&!o.acked)return `<div class="panel"><h3>Phòng <span class="big-code">${esc(o.code)}</span></h3>
+    <p class="muted">Đang kết nối tới phòng và chờ chủ phòng xác nhận ghế của bạn...</p>
+    <p class="muted">Nếu chờ quá lâu, kiểm tra lại mã phòng và chắc chắn chủ phòng đang mở trang phòng này.</p>
+    <div class="row"><button class="ghost" data-act="leave-room">Rời phòng</button></div></div>`;
   const seatsHtml=o.seats.map((s,i)=>{
-    if(i>=o.config.players)return "";
-    if(!s)return `<div class="seat-row"><b>Ghế ${i+1}:</b> <span class="muted">trống — máy sẽ chơi thay</span></div>`;
+    if(i>=o.config.players||!s)return "";
+    const isAI=!s.guestId;
     const mine=(isHost&&i===0)||(!isHost&&i===MYSEAT);
-    const taken=o.seats.filter((x,j)=>x&&j!==i).map(x=>x.faction);
-    return `<div class="seat-row"><b>Ghế ${i+1}:</b> ${esc(s.name)}${i===0?" (chủ phòng)":""}
-      ${mine?`<select data-act-change="pick-faction" data-seat="${i}">
-        ${FORDER.map(f=>`<option value="${f}" ${s.faction===f?"selected":""}
-          ${taken.includes(f)?"disabled":""}>${FACTIONS[f].name} — ${FACTIONS[f].sub}${taken.includes(f)?" (đã có người chọn)":""}</option>`).join("")}
-        </select>`:`<span class="chip">${FACTIONS[s.faction].name}</span>`}
+    const status=isAI?`<span class="chip">Máy chơi thay</span>`
+      :`<span class="chip">${s.online===false?"○ Mất kết nối":"● Đang trong phòng"}</span>
+        <span class="chip">${s.ready?"✓ Sẵn sàng":"Chưa sẵn sàng"}</span>`;
+    return `<div class="seat-row"><b>Ghế ${i+1}:</b>
+      ${isAI?`<span class="muted">trống</span>`:`${esc(s.name)}${i===0?" (chủ phòng)":""}${mine&&!isHost?" (bạn)":""}`}
+      ${isHost?`<select data-act-change="pick-faction" data-seat="${i}" aria-label="Chủ phòng chọn phe cho ghế ${i+1}">
+        ${FORDER.map(f=>`<option value="${f}" ${s.faction===f?"selected":""}>${FACTIONS[f].name} — ${FACTIONS[f].sub}</option>`).join("")}
+        </select>`:`<span class="chip" style="background:${FACTIONS[s.faction].color};color:#fff8ec">${FACTIONS[s.faction].name} — ${FACTIONS[s.faction].sub}</span>`}
+      ${status}
       ${s.faction==="bird"&&s.leader?`<span class="muted">Thủ lĩnh: ${(LEADERS.find(l=>l.id===s.leader)||{}).name||""}</span>`:""}
       ${s.faction==="vagabond"&&s.character?`<span class="muted">Nhân vật: ${(CHARACTERS.find(c=>c.id===s.character)||{}).name||""}</span>`:""}
     </div>`;
   }).join("");
+  const mySeat=o.seats[isHost?0:MYSEAT];
   return `<div class="panel"><h3>Phòng <span class="big-code">${esc(o.code)}</span></h3>
-    <p class="muted">Gửi mã phòng này cho bạn bè để họ vào cùng. ${isHost?"Bạn là chủ phòng.":"Đang chờ chủ phòng bắt đầu."}</p>
+    <p class="muted">Gửi mã phòng này cho bạn bè để họ vào cùng.
+      ${isHost?"Bạn là chủ phòng: bạn chọn phe cho mọi ghế (kể cả ghế máy), rồi bấm Bắt đầu ván."
+        :(o.hostOnline===false?"Chủ phòng đang mất kết nối, đang chờ chủ phòng quay lại..."
+          :"Chủ phòng chọn phe cho mọi người; phe của bạn cập nhật trực tiếp tại đây. Chờ chủ phòng bấm Bắt đầu ván.")}</p>
     ${seatsHtml}
-    ${(()=>{const mySeat=o.seats[isHost?0:MYSEAT];if(!mySeat)return "";
+    ${(()=>{if(!mySeat)return "";
       if(mySeat.faction==="bird")return `<h3 style="margin-top:12px">Chọn thủ lĩnh Sky Court của bạn</h3>
         <div class="pick-grid">${LEADERS.map(l=>`<button class="pick-card ${(mySeat.leader||"builder")===l.id?"on":""}"
           data-act="online-leader" data-arg="${l.id}">
@@ -4390,9 +4477,12 @@ function renderOnlineLobby(){
       <span>Độ khó máy:</span><span class="seg">
         ${[["0","Dễ"],["1","Vừa"],["2","Khó"]].map(([v,l])=>
           `<button class="${o.config.difficulty==v?"on":""}" data-act="online-difficulty" data-arg="${v}">${l}</button>`).join("")}</span></div>
+    <div class="row"><button data-act="random-factions">🎲 Random phe</button>
+      <button data-act="toggle-ready">${mySeat&&mySeat.ready?"✓ Đã sẵn sàng":"Sẵn sàng"}</button></div>
     <div class="row"><button class="primary" style="font-size:16px;padding:11px 24px" data-act="start-online">▶ Bắt đầu ván</button>
       <button class="ghost" data-act="leave-room">Rời phòng</button></div>`
-    :`<div class="row"><button class="ghost" data-act="leave-room">Rời phòng</button></div>`}
+    :`<div class="row"><button data-act="toggle-ready">${mySeat&&mySeat.ready?"✓ Đã sẵn sàng":"Sẵn sàng"}</button>
+      <button class="ghost" data-act="leave-room">Rời phòng</button></div>`}
   </div>`;
 }
 function onlineName(){
@@ -4400,23 +4490,55 @@ function onlineName(){
   if(inp)LOBBY.name=inp.value.trim();
   return LOBBY.name||"Người chơi";
 }
+/* Ghế sảnh luôn đủ 4 ô: ghế người có guestId, ghế máy guestId=null.
+   Chủ phòng chọn phe cho từng ghế; phe không trùng nhau trong số ghế chơi. */
+function freshSeats(hostName){
+  return FORDER.map((f,i)=>i===0
+    ?{name:hostName,faction:f,guestId:"host",ready:false,online:true}
+    :{name:null,faction:f,guestId:null,ready:false,online:false});
+}
+let joinRetryTimer=null,lobbyHeartbeat=null;
+function stopOnlineTimers(){
+  if(joinRetryTimer)clearInterval(joinRetryTimer);
+  if(lobbyHeartbeat)clearInterval(lobbyHeartbeat);
+  joinRetryTimer=null;lobbyHeartbeat=null;
+}
+async function cleanupChannels(){
+  stopOnlineTimers();
+  const chans=[roomChannel,mySeatChannel,...Object.values(seatChannels)].filter(Boolean);
+  roomChannel=null;mySeatChannel=null;seatChannels={};
+  if(sb&&chans.length)await Promise.all(chans.map(ch=>sb.removeChannel(ch).catch(()=>{})));
+}
+function roomChannelFor(code,key){
+  return sb.channel("rtv-room-"+code,{config:{
+    presence:{key},broadcast:{self:false}}});
+}
 async function createRoom(){
   const name=onlineName();
   toast("Đang kết nối phòng trực tuyến...");
   if(!await ensureSupa()){toast("Không tải được thư viện kết nối. Kiểm tra mạng rồi thử lại.");return;}
+  await cleanupChannels();
   ac();if(SET.music)startMusic();
   const code=Array.from({length:5},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[rand(31)]).join("");
   LOBBY.online={role:"host",code,config:{players:4,map:"fall",difficulty:1},started:false,
-    seats:[{name,faction:"cat",guestId:"host"},null,null,null]};
-  MYSEAT=0;MODE="host";
-  roomChannel=sb.channel("rtv-room-"+code);
+    acked:true,hostOnline:true,seats:freshSeats(name)};
+  MYSEAT=0;MODE="host";myGuestId="host";
+  roomChannel=roomChannelFor(code,"host");
   roomChannel.on("broadcast",{event:"msg"},({payload})=>hostOnMessage(payload));
-  roomChannel.subscribe(status=>{if(status==="SUBSCRIBED")broadcastLobby();});
-  // kênh riêng từng ghế để gửi bản chụp đã lọc
+  roomChannel.on("presence",{event:"sync"},()=>hostPresenceSync());
+  roomChannel.subscribe(status=>{
+    if(status==="SUBSCRIBED"){
+      roomChannel.track({role:"host",guestId:"host",name});
+      broadcastLobby();
+    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")
+      toast("Kết nối phòng bị gián đoạn, đang tự nối lại...");
+  });
   for(let i=1;i<4;i++){
     const ch=sb.channel("rtv-room-"+code+"-s"+i);
     ch.subscribe();seatChannels[i]=ch;
   }
+  // Nhịp đồng bộ sảnh: khách vào muộn/mất gói tin vẫn nhận được danh sách ghế.
+  lobbyHeartbeat=setInterval(()=>{if(LOBBY.online.role==="host"&&!LOBBY.online.started)broadcastLobby();},4000);
   renderLobby();
 }
 async function joinRoom(){
@@ -4425,36 +4547,77 @@ async function joinRoom(){
   const name=onlineName();
   toast("Đang kết nối phòng trực tuyến...");
   if(!await ensureSupa()){toast("Không tải được thư viện kết nối. Kiểm tra mạng rồi thử lại.");return;}
+  await cleanupChannels();
   ac();if(SET.music)startMusic();
   myGuestId="g"+Math.random().toString(36).slice(2,10);
-  LOBBY.online={role:"guest",code,seats:[],config:{players:4,map:"fall",difficulty:1},started:false};
-  MODE="guest";
-  roomChannel=sb.channel("rtv-room-"+code);
+  LOBBY.online={role:"guest",code,seats:[],config:{players:4,map:"fall",difficulty:1},
+    started:false,acked:false,hostOnline:null};
+  MODE="guest";MYSEAT=-1;
+  roomChannel=roomChannelFor(code,myGuestId);
   roomChannel.on("broadcast",{event:"msg"},({payload})=>guestOnMessage(payload));
+  roomChannel.on("presence",{event:"sync"},()=>guestPresenceSync());
+  const sendJoin=()=>{
+    if(roomChannel)roomChannel.send({type:"broadcast",event:"msg",
+      payload:{type:"join",guestId:myGuestId,name}});
+  };
   roomChannel.subscribe(status=>{
-    if(status==="SUBSCRIBED")
-      roomChannel.send({type:"broadcast",event:"msg",
-        payload:{type:"join",guestId:myGuestId,name}});
+    if(status==="SUBSCRIBED"){
+      roomChannel.track({role:"guest",guestId:myGuestId,name});
+      sendJoin();
+    }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")
+      toast("Kết nối phòng bị gián đoạn, đang tự nối lại...");
   });
+  /* Broadcast là gửi-một-lần: nếu chủ phòng chớp mất kết nối đúng lúc
+     khách vào, gói "join" sẽ mất. Gửi lại tới khi chủ phòng xác nhận ghế. */
+  let tries=0;
+  joinRetryTimer=setInterval(()=>{
+    if(LOBBY.online.role!=="guest"||LOBBY.online.acked){stopOnlineTimers();return;}
+    if(++tries>20){stopOnlineTimers();
+      toast("Chưa thấy chủ phòng xác nhận. Kiểm tra mã phòng rồi vào lại giúp em.");return;}
+    sendJoin();
+  },2500);
   renderLobby();
   toast("Đang vào phòng "+code+"...");
 }
-function leaveRoom(){
-  if(sb&&roomChannel)sb.removeChannel(roomChannel);
-  if(sb)Object.values(seatChannels).forEach(ch=>sb.removeChannel(ch));
-  if(sb&&mySeatChannel)sb.removeChannel(mySeatChannel);
-  roomChannel=null;seatChannels={};mySeatChannel=null;
-  LOBBY.online={role:null,code:"",seats:[],config:{players:4,map:"fall",difficulty:1},started:false};
-  MODE="offline";renderLobby();
-}
-function pickFaction(seat,faction){
-  if(LOBBY.online.role==="host"){
-    const taken=LOBBY.online.seats.some((x,j)=>x&&j!==seat&&x.faction===faction);
-    if(taken){toast(FACTIONS[faction].name+" đã có người chọn.");renderLobby();return;}
-    LOBBY.online.seats[seat].faction=faction;broadcastLobby();renderLobby();
-  }else if(roomChannel){
+async function leaveRoom(){
+  const o=LOBBY.online;
+  if(roomChannel&&o.role==="guest")
     roomChannel.send({type:"broadcast",event:"msg",
-      payload:{type:"pick",guestId:myGuestId,faction}});
+      payload:{type:"leave",guestId:myGuestId}});
+  if(roomChannel&&o.role==="host")
+    roomChannel.send({type:"broadcast",event:"msg",payload:{type:"room-closed"}});
+  await cleanupChannels();
+  LOBBY.online={role:null,code:"",seats:[],config:{players:4,map:"fall",difficulty:1},started:false};
+  MODE="offline";MYSEAT=0;VIEW=null;G=null;STARTING=false;
+  $("#game").classList.add("hidden");$("#lobby").classList.remove("hidden");
+  renderLobby();
+}
+/* Chỉ chủ phòng chọn phe. Chọn phe đang thuộc ghế khác thì hai ghế
+   đổi phe cho nhau, không bao giờ trùng phe. */
+function pickFaction(seat,faction){
+  const o=LOBBY.online;
+  if(o.role!=="host"||!o.seats[seat])return;
+  const other=o.seats.findIndex((s,i)=>i<o.config.players&&i!==seat&&s.faction===faction);
+  if(other>=0)o.seats[other].faction=o.seats[seat].faction;
+  o.seats[seat].faction=faction;
+  broadcastLobby();renderLobby();
+}
+function randomFactions(){
+  const o=LOBBY.online;
+  if(o.role!=="host")return;
+  const shuffled=shuffle([...FORDER]);
+  for(let i=0;i<o.config.players;i++)o.seats[i].faction=shuffled[i];
+  broadcastLobby();renderLobby();
+  toast("Đã random phe cho mọi ghế.");
+}
+function toggleReady(){
+  const o=LOBBY.online;
+  if(o.role==="host"){
+    o.seats[0].ready=!o.seats[0].ready;broadcastLobby();renderLobby();
+  }else if(roomChannel){
+    const mine=o.seats[MYSEAT];
+    roomChannel.send({type:"broadcast",event:"msg",
+      payload:{type:"ready",guestId:myGuestId,ready:!(mine&&mine.ready)}});
   }
 }
 function pickOnlineExtra(kind,value){
@@ -4466,64 +4629,159 @@ function pickOnlineExtra(kind,value){
   }
 }
 function broadcastLobby(){
-  if(!roomChannel)return;
+  if(!roomChannel||LOBBY.online.role!=="host")return;
   roomChannel.send({type:"broadcast",event:"msg",payload:{type:"lobby",
     seats:LOBBY.online.seats,config:LOBBY.online.config,started:LOBBY.online.started}});
 }
+/* Xếp khách vào ghế: đúng guestId cũ, hoặc đúng tên (vào lại sau mất
+   kết nối), hoặc ghế máy trống đầu tiên — giữ nguyên phe chủ phòng đã chọn. */
+function hostAssignGuest(guestId,name){
+  const o=LOBBY.online;
+  let seat=o.seats.findIndex(s=>s.guestId===guestId);
+  if(seat<0)seat=o.seats.findIndex(s=>s.guestId&&s.guestId!=="host"&&s.name===name);
+  if(seat<0)seat=o.seats.findIndex((s,i)=>!s.guestId&&i<o.config.players);
+  if(seat<0)return -1;
+  const prev=o.seats[seat];
+  o.seats[seat]={...prev,name,guestId,online:true,
+    ready:prev.guestId===guestId?!!prev.ready:false};
+  if(o.started&&G&&G.players[seat]){
+    G.players[seat].isAI=false;G.players[seat].name=name;
+    log(name+" đã vào ghế "+(seat+1)+" ("+FACTIONS[G.players[seat].faction].name+").");
+    syncView();
+  }
+  return seat;
+}
+function hostGuestOffline(seat,explicitLeave){
+  const o=LOBBY.online;const s=o.seats[seat];
+  if(!s||!s.guestId||s.guestId==="host")return;
+  const name=s.name;
+  if(o.started&&G&&G.players[seat]&&!G.players[seat].isAI){
+    G.players[seat].isAI=true;
+    log(name+" mất kết nối — máy chơi thay ghế "+(seat+1)+" tới khi bạn ấy vào lại.");
+    toast(name+" mất kết nối, máy chơi thay ghế "+(seat+1)+".");
+    // Đang chờ lựa chọn của ghế này thì máy chọn giúp để ván không kẹt.
+    for(const[askId,a]of Object.entries(pendingAsks)){
+      if(a.seat!==seat)continue;
+      const opts=(G.prompt&&G.prompt.askId==Number(askId)?G.prompt.options:[])||[];
+      const best=[...opts].filter(x=>!x.disabled)
+        .sort((x,y)=>(y.score||0)-(x.score||0))[0];
+      delete pendingAsks[askId];
+      a.resolve(best?best.id:(opts[0]&&opts[0].id));
+    }
+    syncView();
+  }
+  if(explicitLeave&&!o.started){
+    o.seats[seat]={name:null,faction:s.faction,guestId:null,ready:false,online:false};
+  }else{
+    s.online=false;s.ready=false;
+  }
+  broadcastLobby();
+  if(!o.started)renderLobby();
+}
+/* Presence là nguồn sự thật về ai đang trong phòng: khách hiện ngay
+   trên màn hình chủ phòng kể cả khi gói broadcast "join" bị mất. */
+function presenceList(){
+  if(!roomChannel||!roomChannel.presenceState)return[];
+  return Object.values(roomChannel.presenceState()).flat();
+}
+function hostPresenceSync(){
+  const o=LOBBY.online;
+  if(o.role!=="host")return;
+  const present=presenceList().filter(p=>p.role==="guest"&&p.guestId);
+  let changed=false;
+  for(const p of present){
+    const seat=hostAssignGuest(p.guestId,p.name||"Người chơi");
+    if(seat>=0)changed=true;
+    else toast((p.name||"Một người chơi")+" vào phòng nhưng phòng đã đầy.");
+  }
+  const presentIds=new Set(present.map(p=>p.guestId));
+  o.seats.forEach((s,i)=>{
+    if(s.guestId&&s.guestId!=="host"&&s.online&&!presentIds.has(s.guestId)){
+      hostGuestOffline(i,false);changed=true;
+    }
+  });
+  if(changed){broadcastLobby();if(!o.started)renderLobby();}
+}
+function guestPresenceSync(){
+  const o=LOBBY.online;
+  if(o.role!=="guest")return;
+  const hostHere=presenceList().some(p=>p.role==="host");
+  if(o.hostOnline!==hostHere){
+    o.hostOnline=hostHere;
+    if(o.acked&&!hostHere)toast("Chủ phòng mất kết nối, đang chờ chủ phòng quay lại...");
+    if(o.acked&&hostHere)toast("Chủ phòng đã kết nối lại.");
+    if(!VIEW)renderLobby();
+  }
+}
 function hostOnMessage(m){
   const o=LOBBY.online;
+  if(o.role!=="host"||!m)return;
   if(m.type==="join"){
-    let seat=o.seats.findIndex(s=>s&&s.name===m.name&&s.guestId!=="host");
-    if(seat<0)seat=o.seats.findIndex((s,i)=>!s&&i<o.config.players);
-    if(seat<0){toast(m.name+" vào phòng nhưng phòng đã đầy.");return;}
-    const used=o.seats.filter(Boolean).map(s=>s.faction);
-    const faction=o.seats[seat]?.faction||FORDER.find(f=>!used.includes(f))||"cat";
-    o.seats[seat]={name:m.name,faction,guestId:m.guestId};
-    broadcastLobby();renderLobby();
+    const seat=hostAssignGuest(m.guestId,m.name||"Người chơi");
+    if(seat<0){toast((m.name||"Một người chơi")+" vào phòng nhưng phòng đã đầy.");return;}
+    broadcastLobby();
+    if(!o.started)renderLobby();
     if(o.started&&G)sendSnapshot(seat);
+  }else if(m.type==="leave"){
+    const seat=o.seats.findIndex(s=>s.guestId===m.guestId);
+    if(seat>=0)hostGuestOffline(seat,true);
+  }else if(m.type==="ready"){
+    const s=o.seats.find(s=>s.guestId===m.guestId);
+    if(s){s.ready=!!m.ready;broadcastLobby();if(!o.started)renderLobby();}
   }else if(m.type==="pick"){
-    const s=o.seats.find(s=>s&&s.guestId===m.guestId);
-    if(s&&!o.seats.some(x=>x&&x!==s&&x.faction===m.faction))
-      s.faction=m.faction;
-    broadcastLobby();renderLobby();
+    // Phe do chủ phòng chọn; khách không tự đổi phe được.
+    broadcastLobby();
   }else if(m.type==="pick-extra"){
-    const s=o.seats.find(s=>s&&s.guestId===m.guestId);
+    const s=o.seats.find(s=>s.guestId===m.guestId);
     if(s&&(m.kind==="leader"||m.kind==="character"))s[m.kind]=m.value;
-    broadcastLobby();renderLobby();
+    broadcastLobby();if(!o.started)renderLobby();
   }else if(m.type==="intent"){
-    answerAsk(m.seat,m.askId,m.choice);
+    const seat=o.seats.findIndex(s=>s.guestId===m.guestId);
+    if(seat>=0)answerAsk(seat,m.askId,m.choice);
   }else if(m.type==="announce-skip"){
-    finishAnnounce();
+    if(o.seats.some(s=>s.guestId===m.guestId))finishAnnounce();
   }else if(m.type==="snapshot-request"){
-    const seat=o.seats.findIndex(s=>s&&s.guestId===m.guestId);
+    const seat=o.seats.findIndex(s=>s.guestId===m.guestId);
     if(seat>=0&&G)sendSnapshot(seat);
   }
 }
 function guestOnMessage(m){
   const o=LOBBY.online;
-  if(m.type==="ended"){
-    toast("Chủ phòng đã kết thúc ván. Bạn đã về sảnh phòng.");
-    gameGen++;VIEW=null;G=null;STARTING=false;
-    $("#game").classList.add("hidden");
+  if(o.role!=="guest"||!m)return;
+  if(m.type==="room-closed"){
+    toast("Chủ phòng đã đóng phòng.");
+    cleanupChannels();
+    LOBBY.online={role:null,code:"",seats:[],config:{players:4,map:"fall",difficulty:1},started:false};
+    MODE="offline";VIEW=null;G=null;STARTING=false;
+    $("#game").classList.add("hidden");$("#lobby").classList.remove("hidden");
     renderLobby();return;
   }
-  if(m.type==="announce-skip")return;
+  if(m.type==="ended"){
+    toast("Chủ phòng đã kết thúc ván. Bạn đã về sảnh phòng.");
+    gameGen++;VIEW=null;G=null;STARTING=false;o.started=false;
+    $("#game").classList.add("hidden");$("#lobby").classList.remove("hidden");
+    renderLobby();return;
+  }
   if(m.type==="lobby"){
     o.seats=m.seats;o.config=m.config;o.started=m.started;
     const seat=o.seats.findIndex(s=>s&&s.guestId===myGuestId);
-    if(seat>=0&&seat!==MYSEAT){
-      MYSEAT=seat;
-      if(mySeatChannel)sb.removeChannel(mySeatChannel);
-      mySeatChannel=sb.channel("rtv-room-"+o.code+"-s"+seat);
-      mySeatChannel.on("broadcast",{event:"snap"},({payload})=>{
-        if(payload.seat!==MYSEAT)return;
-        VIEW=payload.state;render();
-      });
-      mySeatChannel.subscribe(status=>{
-        if(status==="SUBSCRIBED"&&roomChannel)
-          roomChannel.send({type:"broadcast",event:"msg",
-            payload:{type:"snapshot-request",guestId:myGuestId}});
-      });
+    if(seat>=0){
+      if(!o.acked){o.acked=true;stopOnlineTimers();
+        toast("Đã vào phòng "+o.code+", bạn ngồi ghế "+(seat+1)+".");}
+      if(seat!==MYSEAT){
+        MYSEAT=seat;
+        if(mySeatChannel&&sb)sb.removeChannel(mySeatChannel);
+        mySeatChannel=sb.channel("rtv-room-"+o.code+"-s"+seat);
+        mySeatChannel.on("broadcast",{event:"snap"},({payload})=>{
+          if(payload.seat!==MYSEAT)return;
+          VIEW=payload.state;render();
+        });
+        mySeatChannel.subscribe(status=>{
+          if(status==="SUBSCRIBED"&&roomChannel)
+            roomChannel.send({type:"broadcast",event:"msg",
+              payload:{type:"snapshot-request",guestId:myGuestId}});
+        });
+      }
     }
     if(!VIEW)renderLobby();
   }
@@ -4535,26 +4793,23 @@ function sendSnapshot(seat){
 }
 function broadcastSnapshots(){
   if(MODE!=="host"||!G)return;
-  LOBBY.online.seats.forEach((s,i)=>{if(s&&i!==0)sendSnapshot(i);});
+  LOBBY.online.seats.forEach((s,i)=>{if(s&&s.guestId&&i!==0)sendSnapshot(i);});
 }
 function sendIntent(askId,choice){
   if(roomChannel)roomChannel.send({type:"broadcast",event:"msg",
-    payload:{type:"intent",seat:MYSEAT,askId,choice}});
+    payload:{type:"intent",guestId:myGuestId,seat:MYSEAT,askId,choice}});
 }
 function startOnline(){
   if(STARTING)return;STARTING=true;
   tryLockLandscape();
   const o=LOBBY.online;o.started=true;broadcastLobby();
-  const used=new Set();
   const seats=[];
   for(let i=0;i<o.config.players;i++){
     const occ=o.seats[i];
-    let faction=occ?occ.faction:null;
-    if(!faction||used.has(faction))faction=FORDER.find(f=>!used.has(f));
-    used.add(faction);
-    seats.push({faction,name:occ?occ.name:"Máy "+i,isAI:!occ,
-      leader:(occ&&occ.leader)||LEADERS[rand(4)].id,
-      character:(occ&&occ.character)||CHARACTERS[rand(3)].id});
+    seats.push({faction:occ.faction,
+      name:occ.guestId?occ.name:"Máy "+(i+1),isAI:!occ.guestId||occ.online===false,
+      leader:occ.leader||LEADERS[rand(4)].id,
+      character:occ.character||CHARACTERS[rand(3)].id});
   }
   const cfg={mapType:o.config.map,difficulty:o.config.difficulty,seats};
   MODE="host";MYSEAT=0;
@@ -4728,12 +4983,14 @@ function handleAct(act,arg,el){
     case "create-room":createRoom();break;
     case "join-room":joinRoom();break;
     case "leave-room":leaveRoom();break;
+    case "random-factions":randomFactions();break;
+    case "toggle-ready":toggleReady();break;
     case "start-online":startOnline();break;
     case "online-leader":pickOnlineExtra("leader",arg);break;
     case "online-character":pickOnlineExtra("character",arg);break;
     case "online-players":{
       const n=Number(arg);
-      const occupiedBeyond=LOBBY.online.seats.some((x,i)=>x&&i>=n);
+      const occupiedBeyond=LOBBY.online.seats.some((x,i)=>x&&x.guestId&&i>=n);
       if(occupiedBeyond){toast("Có người đang ngồi ở ghế vượt quá số ghế này.");break;}
       LOBBY.online.config.players=n;broadcastLobby();renderLobby();break;}
     case "online-map":LOBBY.online.config.map=arg;broadcastLobby();renderLobby();break;
@@ -4814,6 +5071,9 @@ window.__backToLobby=backToLobby;
 window.__startOffline=()=>{FAST=true;startOffline();};
 window.__answer=answerChoice;
 window.__filter=filterState;
+window.__view=()=>VIEW;
+window.__online={createRoom,joinRoom,leaveRoom,pickFaction,randomFactions,
+  toggleReady,startOnline,broadcastLobby};
 </script>
 </body>
 </html>
