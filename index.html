@@ -600,13 +600,65 @@
   .tut-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
   @media (max-width:700px){#tutorial-bar{top:64px;width:calc(100vw - 118px);
     flex-direction:column;align-items:stretch}.tut-actions{justify-content:flex-start}}
-  /* Popup công cụ (Nhật ký/Luật/Cài đặt/chi tiết) bấm − là tắt hẳn,
-     về nút công cụ ban đầu, không để thanh mở lại. Riêng thanh prompt
-     đang chờ chọn thì thu thành nút nhỏ để mở lại đúng lựa chọn dở,
-     không mất lượt. */
-  .drawer.collapsed,.modal-bg.collapsed,
+  /* Mọi panel/popup bấm − đều tắt nội dung nhưng luôn để lại nút
+     "Mở lại" ghi rõ tên ở vị trí cố định: prompt ở trên giữa, ngăn
+     kéo Nhật ký/Cài đặt ở góc phải, hộp thoại (Luật/chi tiết/...) ở
+     đáy giữa, còn panel phe/bài/vật phẩm ở đúng cột của chúng trong
+     thanh dưới (nút .reopen-btn bên dưới). */
   #faction-panel.collapsed,#items-panel.collapsed,#hand.collapsed{display:none!important}
-  .drawer-tab,.modal-tab{display:none!important}
+  .drawer.collapsed{top:204px;right:8px;padding:6px 10px;border-radius:999px}
+  .drawer-tab,.modal-tab{white-space:nowrap}
+  .drawer-tab .tab-open,.modal-tab .tab-open{font-weight:900}
+  .reopen-btn{display:none;align-self:end;min-height:44px;padding:9px 16px;white-space:nowrap;
+    border-radius:999px;font-size:14px;font-weight:900;color:#4a3410;
+    background:linear-gradient(180deg,#fdf3d8,#ecd9a8);
+    border:2.5px solid #a97e3f;box-shadow:0 6px 16px rgba(12,20,8,.5);
+    align-items:center;gap:7px;z-index:35}
+  .reopen-btn.show{display:inline-flex}
+  .reopen-btn:hover:not(:disabled){background:linear-gradient(180deg,#fff8e6,#f0dda9)}
+  #reopen-faction{grid-column:1;grid-row:1;justify-self:start}
+  #reopen-hand{grid-column:2;grid-row:1;justify-self:center}
+  #reopen-items{grid-column:3;grid-row:1;justify-self:end}
+  /* Chọn khu/rừng: danh sách nút hợp lệ hiện rõ trong thanh prompt
+     để bấm chọn (bấm trực tiếp trên bản đồ vẫn được). Nút ghi
+     "Khu số · chất", viền màu chất, đủ lớn để chạm. */
+  #promptbar.map-pick #prompt-text{width:100%}
+  #promptbar.map-pick #prompt-options{width:100%}
+  #prompt-options button.map-choice{min-height:44px;padding:9px 15px;
+    font-size:14.5px;font-weight:900;color:#3d2a12;
+    background:linear-gradient(180deg,#fff8e6,#f3e2b6);
+    border:2.5px solid #a97e3f;box-shadow:0 3px 0 rgba(60,38,8,.45)}
+  #prompt-options button.map-choice:hover:not(:disabled){
+    background:linear-gradient(180deg,#fffdf2,#f7e8c3)}
+  #prompt-options button.map-choice:disabled{background:rgba(122,77,28,.35);
+    color:#5b3f16;border-style:dashed}
+  /* Ô điểm người chơi góc trên trái: huy hiệu điểm nằm trong thẻ,
+     không thò ra ngoài mép màn hình/rail nên không bị cắt; rail
+     luôn nổi trên prompt, thẻ gọn để đủ 4 người chơi trên điện
+     thoại ngang mà không bị che hay phải cuộn. */
+  #rail{z-index:34;padding:4px;overflow:visible}
+  .score-badge{top:auto;bottom:3px;left:3px;z-index:2;
+    min-width:28px;height:28px;font-size:14px}
+  @media (orientation:landscape) and (max-height:540px){
+    #rail{width:56px;gap:5px;max-height:calc(100dvh - 96px)}
+    .rail-card{padding:3px}
+    .rail-card .portrait{width:36px;height:36px}
+    .rail-card .portrait .ic{width:24px;height:24px}
+    .score-badge{min-width:24px;height:24px;font-size:12.5px}
+    .drawer.collapsed{top:178px;right:6px}
+  }
+  @media (orientation:portrait) and (max-width:700px){
+    #rail{max-height:calc(100dvh - 190px)}
+    .score-badge{min-width:25px;height:25px;font-size:13px}
+    .drawer.collapsed{top:344px;right:6px}
+    #reopen-faction{grid-area:faction}
+    #reopen-hand{grid-area:hand}
+    #reopen-items{grid-area:items}
+    #promptbar.collapsed{max-width:calc(100vw - 140px)}
+    #promptbar.map-pick:not(.collapsed) #prompt-options{display:grid;
+      grid-template-columns:1fr 1fr;gap:7px}
+    #prompt-options button.map-choice{padding:8px 6px;font-size:13px}
+  }
   #promptbar.collapsed{padding:5px 10px;max-height:none;overflow:visible}
   #promptbar.collapsed #prompt-tab{display:flex;font-size:13.5px;
     max-width:min(74vw,430px);min-height:32px}
@@ -664,7 +716,7 @@
     <button id="prompt-collapse" class="collapse-btn" data-act="toggle-prompt"
       title="Ẩn" aria-label="Ẩn bảng chọn">−</button>
     <button id="prompt-tab" data-act="expand-prompt"
-      title="Mở lại lựa chọn đang dở" aria-label="Mở lại lựa chọn đang dở"><span class="tab-title"></span><span class="tab-open">Mở</span></button>
+      title="Mở lại lựa chọn đang dở" aria-label="Mở lại lựa chọn đang dở"><span class="tab-title"></span><span class="tab-open">Mở lại</span></button>
     <div id="prompt-text"></div>
     <div id="prompt-options"></div>
   </div>
@@ -687,8 +739,11 @@
   </div>
   <div id="bottombar">
     <div id="faction-panel"></div>
+    <button id="reopen-faction" class="reopen-btn" data-act="reopen-panel" data-arg="faction"></button>
     <div id="hand"></div>
+    <button id="reopen-hand" class="reopen-btn" data-act="reopen-panel" data-arg="hand"></button>
     <div id="items-panel"></div>
+    <button id="reopen-items" class="reopen-btn" data-act="reopen-panel" data-arg="items"></button>
   </div>
 </div>
 
@@ -3481,6 +3536,26 @@ function iconPath(name,cx,cy,size,color){
   return `<g transform="translate(${(cx-size/2).toFixed(1)},${(cy-size/2).toFixed(1)}) scale(${(size/24).toFixed(3)})" fill="${color}">${ICONS[name]||ICONS.star}</g>`;
 }
 let promptCollapsed=false;
+/* Nhãn nút chọn khu luôn ghi "Khu số · chất" (kèm chi tiết phụ như
+   số quân/gỗ/lý do chưa xây được nếu có), rừng ghi "Rừng số", bất
+   kể nhãn gốc của từng hành động có ghi chất hay không. */
+function mapChoiceLabel(mp,o){
+  const clearingLabel=ci=>{
+    const c=VIEW.clearings[ci];if(!c)return o.label;
+    const suit=SUITS[c.suit];
+    let extra=String(o.label||"")
+      .replace(new RegExp("^Khu\\s+"+(ci+1)+"\\b"),"")
+      .replace("("+suit+")","")
+      .replace(new RegExp("·\\s*"+suit+"\\b"),"")
+      .replace(/^[\s·()]+|[\s·()]+$/g,"");
+    return "Khu "+(ci+1)+" · "+suit+(extra?" · "+extra:"");
+  };
+  if(mp.kind==="clearing"&&/^\d+$/.test(o.id))return clearingLabel(Number(o.id));
+  if(mp.kind==="forest"&&/^\d+$/.test(o.id))return "Rừng "+(Number(o.id)+1);
+  if(mp.kind==="map"&&/^c\d+$/.test(o.id))return clearingLabel(Number(o.id.slice(1)));
+  if(mp.kind==="map"&&/^f\d+$/.test(o.id))return "Rừng "+(Number(o.id.slice(1))+1);
+  return o.label;
+}
 function render(){
   if(!VIEW)return;
   $("#lobby").classList.add("hidden");
@@ -3515,30 +3590,14 @@ function renderPrompt(){
   const promptbar=$("#promptbar");
   if(mp&&renderPrompt._hiddenAskId!==undefined&&mp.askId!==renderPrompt._hiddenAskId)
     promptCollapsed=false;
-  /* Chọn khu/rừng/đích trên bản đồ: popup thu thành thanh nhỏ chỉ còn
-     hướng dẫn ngắn + nút Quay lại/Hủy (và Bỏ qua/Ở yên nếu có); khu
-     hợp lệ phát sáng để bấm trực tiếp trên bản đồ, không hiện dãy nút
-     khu che bản đồ nữa. */
+  /* Chọn khu/rừng/đích: hiện danh sách nút khu/rừng hợp lệ rõ ràng
+     trong thanh prompt để bấm chọn, đồng thời khu hợp lệ vẫn phát
+     sáng và bấm trực tiếp trên bản đồ được. Tuyệt đối không tự đổi
+     vị trí/zoom bản đồ khi chuyển bước hay thao tác (trước đây mỗi
+     prompt mới lại tự căn khung vào khu hợp lệ làm bản đồ nhảy,
+     nhất là Mèo đặt công trình đầu ván); khung bản đồ chỉ đổi khi
+     người chơi tự kéo/chụm/bấm nút zoom. */
   const mapPick=!!mp&&["clearing","forest","map"].includes(mp.kind);
-  if(mapPick&&renderPrompt._focusAskId!==mp.askId){
-    renderPrompt._focusAskId=mp.askId;
-    const pts=[...(mp.highlights||[]).map(i=>MAP_NODES[i]).filter(Boolean),
-      ...(mp.forestHighlights||[]).map(i=>FORESTS[i]).filter(Boolean)];
-    if(pts.length){
-      const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y);
-      const cx=(Math.min(...xs)+Math.max(...xs))/2;
-      const cy=(Math.min(...ys)+Math.max(...ys))/2;
-      const vb=mapViewport();
-      // Phóng vừa đủ thấy hết các khu/rừng được chọn, không cắt mất
-      // khu ở rìa (ví dụ chọn 1 trong 4 góc lúc thiết lập).
-      MAP_VIEW.k=Math.min(1.6,Math.max(1,Math.min(
-        vb.w/(Math.max(...xs)-Math.min(...xs)+230),
-        vb.h*0.80/(Math.max(...ys)-Math.min(...ys)+260))));
-      MAP_VIEW.tx=MAP_W/2-cx*MAP_VIEW.k;
-      MAP_VIEW.ty=vb.y+vb.h*0.44-cy*MAP_VIEW.k;
-      mapClampView();renderMap._sig=null;
-    }
-  }
   promptbar.classList.toggle("map-pick",mapPick);
   promptbar.classList.toggle("collapsed",promptCollapsed);
   promptbar.classList.toggle("attention",promptCollapsed&&!!mp);
@@ -3548,12 +3607,25 @@ function renderPrompt(){
     (VIEW.winner!==null?"Kết thúc":"Chờ lượt..."));
   if(mp&&rebuildOpts){
     for(const o of mp.options){
-      if(mapPick&&!["__cancel","__back","done","stay","end"].includes(o.id))continue;
       const b=document.createElement("button");
-      b.textContent=o.label;b.disabled=!!o.disabled;
-      if(o.id==="done"||o.id==="end"||o.id==="stay")b.className="ghost";
+      const isMapChoice=mapPick&&!["__cancel","__back","done","stay","end"].includes(o.id);
+      b.textContent=mapPick?mapChoiceLabel(mp,o):o.label;
+      b.disabled=!!o.disabled;
+      if(isMapChoice){
+        b.className="map-choice";
+        const ci=mp.kind==="clearing"&&/^\d+$/.test(o.id)?Number(o.id)
+          :mp.kind==="map"&&/^c\d+$/.test(o.id)?Number(o.id.slice(1)):null;
+        if(ci!==null&&VIEW.clearings[ci])
+          b.style.borderColor=SUIT_COLOR[VIEW.clearings[ci].suit];
+      }
+      else if(o.id==="done"||o.id==="end"||o.id==="stay"||o.id==="__cancel"||o.id==="__back")
+        b.className="ghost";
       else if(mp.options.length<=4)b.className="primary";
-      b.onclick=()=>answerChoice(o.id);
+      b.onclick=()=>{
+        if(TUT&&isMapChoice){
+          if(o.id===String(TUT.steps[TUT.i].target))tutAdvance();else tutWrong();
+        }else answerChoice(o.id);
+      };
       opts.appendChild(b);
       // Lá bài trong bảng chọn cũng có nút i riêng: xem chi tiết mà
       // không chọn/chơi lá, prompt đang chờ giữ nguyên.
@@ -3590,26 +3662,23 @@ function answerChoice(choice){
 function renderRail(){
   const rail=$("#rail");
   const sig=JSON.stringify([VIEW.turnSeat,VIEW.winner,VIEW.round,VIEW.deckCount,
-    VIEW.players.map(p=>[p.faction,p.name,p.isAI,p.score,p.handCount??p.hand.length,
+    VIEW.players.map(p=>[p.seat,p.faction,p.name,p.isAI,p.score,p.handCount??p.hand.length,
       p.crafted.length,p.supporterCount??(p.f.supporters?p.f.supporters.length:0),
       p.dominance?p.dominance.id:null,p.coalition])]);
-  if(sig===renderRail._sig&&rail.childElementCount){
-    if(window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches)
-      rail.style.top=($("#promptbar").offsetHeight+16)+"px";
-    else rail.style.top="";
-    return;
-  }
-  renderRail._sig=sig;rail.innerHTML="";
-  for(const p of VIEW.players){
+  if(sig===renderRail._sig&&rail.childElementCount)return;
+  renderRail._sig=sig;rail.innerHTML="";rail.style.top="";
+  // Thứ tự cố định theo ghế/lượt đi, không nhảy theo điểm.
+  for(const p of [...VIEW.players].sort((a,b)=>a.seat-b.seat)){
     const f=FACTIONS[p.faction];
     const b=document.createElement("button");
     b.className="rail-card"+(VIEW.turnSeat===p.seat&&VIEW.winner===null?" turn":"");
-    b.title=f.name+" · "+p.name;
+    b.title=f.name+" · "+p.name+" · "+p.score+" điểm";
+    b.setAttribute("aria-label",b.title);
     const extra=p.faction==="alliance"
       ?`<span title="Bài ủng hộ">${ic("support")} ${p.supporterCount??p.f.supporters.length}</span>`:"";
     const dom=p.dominance||p.coalition!==null
       ?`<span title="${p.dominance?"Thống lĩnh":"Liên minh"}">${ic("banner")}</span>`:"";
-    b.innerHTML=`<span class="score-badge" title="Điểm">${p.dominance||p.coalition!==null?"⚑":p.score}</span>
+    b.innerHTML=`<span class="score-badge" title="Điểm">${p.score}${p.dominance||p.coalition!==null?"⚑":""}</span>
       <span class="portrait" style="background:${f.color}">${ic(FACTION_ICON[p.faction])}</span>
       <div class="rn">${esc(f.name)}</div>
       <div class="rs"><span title="Bài trên tay">${ic("card")} ${p.handCount??p.hand.length}</span>
@@ -3624,10 +3693,8 @@ function renderRail(){
     rail.appendChild(b);
   }
   hydrateIcons(rail);
-  // Điện thoại dọc: thanh phe nằm ngay dưới bảng chọn, cao thấp tùy nội dung
-  if(window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches)
-    rail.style.top=($("#promptbar").offsetHeight+16)+"px";
-  else rail.style.top="";
+  // Rail điểm luôn cố định góc trên trái, kể cả điện thoại dọc
+  // (prompt đã chừa cột trái), không bị prompt đẩy xuống/che.
 }
 /* Quân cờ gốc riêng từng loài: mèo (Mèo), cú (Chim),
    chuột rừng nhỏ (Đồng Minh), gấu mèo (Lang Thang). */
@@ -3995,6 +4062,18 @@ let panelCollapsed={faction:false,items:false,hand:false};
 function renderBottom(){
   const me=VIEW.players[MYSEAT];const f=FACTIONS[me.faction];
   const mp0=myPrompt();
+  // Nút mở lại cố định đúng cột của từng panel khi bị ẩn bằng dấu −.
+  const needCards0=!!(mp0&&mp0.kind==="card");
+  const rf=$("#reopen-faction"),rh=$("#reopen-hand"),ri=$("#reopen-items");
+  if(rf){rf.classList.toggle("show",!!panelCollapsed.faction);
+    rf.textContent="Mở "+f.name;
+    rf.setAttribute("aria-label","Mở lại bảng "+f.name);}
+  if(rh){rh.classList.toggle("show",!!panelCollapsed.hand&&!needCards0);
+    rh.textContent="Mở Bài ("+me.hand.length+")";
+    rh.setAttribute("aria-label","Mở lại bài trên tay");}
+  if(ri){ri.classList.toggle("show",!!panelCollapsed.items);
+    ri.textContent="Mở Vật phẩm";
+    ri.setAttribute("aria-label","Mở lại bảng Vật phẩm");}
   const bottomSig=JSON.stringify([MYSEAT,me,VIEW.itemStock,VIEW.questsOpen,
     VIEW.dominancePool,panelCollapsed,
     mp0&&mp0.kind==="card"?mp0.options.map(o=>o.id):null,
@@ -4008,7 +4087,7 @@ function renderBottom(){
   const myInfo=VIEW.winner===null&&VIEW.actionInfo&&VIEW.actionInfo.seat===MYSEAT
     ?VIEW.actionInfo:null;
   let h=`<button class="collapse-btn" data-act="toggle-panel" data-arg="faction"
-      title="${panelCollapsed.faction?"Mở":"Ẩn"}">−</button>
+      title="Ẩn bảng ${esc(f.name)}" aria-label="Ẩn bảng ${esc(f.name)}">−</button>
     <h4><span class="portrait" style="background:${f.color}">${ic(FACTION_ICON[me.faction])}</span>
     <span>${esc(f.name)}<br><small style="color:#cfe3c8">${me.score}/30 điểm</small></span></h4>
     <div class="panel-body">`;
@@ -4068,8 +4147,9 @@ function renderBottom(){
   const handToggle=document.createElement("button");
   handToggle.className="hand-toggle";
   handToggle.dataset.act="toggle-panel";handToggle.dataset.arg="hand";
-  handToggle.textContent="−";
-  handToggle.title=panelCollapsed.hand?"Mở":"Ẩn";
+  handToggle.textContent="− Ẩn bài";
+  handToggle.title="Ẩn bài trên tay";
+  handToggle.setAttribute("aria-label","Ẩn bài trên tay");
   hand.appendChild(handToggle);
   if(panelCollapsed.hand&&!needCards){
     // chỉ còn nút mở lại
@@ -4115,7 +4195,7 @@ function renderBottom(){
       ${count!==null?`<span class="icount">${count}</span>`:""}</button>${infoBtn("inspect-item",type,""+ITEMS[type],"small tile-info")}</span>`;
   const craftedCount={};me.crafted.forEach(t=>craftedCount[t]=(craftedCount[t]||0)+1);
   let ih=`<button class="collapse-btn" data-act="toggle-panel" data-arg="items"
-      title="${panelCollapsed.items?"Mở":"Ẩn"}">−</button>
+      title="Ẩn Vật phẩm" aria-label="Ẩn Vật phẩm">−</button>
     <h4>${ic("bag")} Vật phẩm</h4><div class="panel-body">`;
   ih+=`<div class="muted" style="color:#cfe3c8">Đã chế tạo</div><div class="item-grid">`+
     (me.crafted.length?Object.entries(craftedCount).map(([t,n])=>tile(t,n,false)).join("")
@@ -4147,7 +4227,9 @@ function showModal(html,kind){
   modalTitle=m?m[1].replace(/<[^>]+>/g,"").trim():"Thông tin";
   $("#modal-root").innerHTML=`<div class="modal-bg" id="modal-bg"><div class="modal" role="dialog" aria-label="${esc(modalTitle)}">
     <button class="collapse-btn" data-act="toggle-modal"
-      title="Ẩn" aria-label="Ẩn">−</button>
+      title="Ẩn" aria-label="Ẩn ${esc(modalTitle)}">−</button>
+    <button class="modal-tab" data-act="toggle-modal"
+      title="Mở lại ${esc(modalTitle)}" aria-label="Mở lại ${esc(modalTitle)}"><span class="tab-title">${esc(modalTitle)}</span><span class="tab-open">Mở lại</span></button>
     <div class="modal-body">${html}
     <div class="row" style="margin-top:16px;justify-content:flex-end">
       ${modalReturn==="settings"&&kind!=="settings"?`<button data-act="modal-back">← Quay lại</button>`:""}
@@ -4452,7 +4534,9 @@ function renderDrawer(){
   drawerSig=sig;
   const tabLabel=drawerTab==="log"?"Nhật ký":"Cài đặt";
   const head=`<button class="collapse-btn" data-act="toggle-drawer"
-      title="Ẩn" aria-label="Ẩn">−</button>`;
+      title="Ẩn ${tabLabel}" aria-label="Ẩn ${tabLabel}">−</button>
+    <button class="drawer-tab" data-act="expand-drawer"
+      title="Mở lại ${tabLabel}" aria-label="Mở lại ${tabLabel}"><span>${tabLabel}</span><span class="tab-open">Mở lại</span></button>`;
   if(drawerTab==="log"){
     d.innerHTML=head+"<h3>Nhật ký</h3><div class='drawer-body'>"+(VIEW?VIEW.log.map(e=>
       e.t?`<div class="log-turn">${esc(e.m)}</div>`:`<div class="log-line">${esc(e.m)}</div>`).join("")
@@ -4494,7 +4578,7 @@ function showRules(){
   <h3>Bản đồ</h3>
   <p><b>Mùa Thu:</b> 12 khu · 22 ô xây dựng (Khu 1, 3, 4 mỗi khu 1 ô; Khu 11 có 3 ô; các khu còn lại 2 ô) · 4 tàn tích ở Khu 6, 9, 10, 12 · 7 rừng · 5 khu ven sông là Khu 4, 5, 7, 10, 11. Loại khu cố định. <b>Mùa Đông:</b> loại khu xáo ngẫu nhiên, vị trí tàn tích khác mùa Thu, sông (nét đứt xanh) tính như đường đi. Tàn tích che 1 ô xây dựng cho tới khi Lang Thang khám phá; ván không có Lang Thang thì ô tàn tích bị chặn cả ván.</p>
   <h3>Quay lại, ẩn bảng và thông báo</h3>
-  <p>Mọi prompt nhiều bước đều có nút <b>← Quay lại/Hủy</b> hoặc bước xác nhận trước điểm cam kết: quay lại không mất lượt, bài hay tài nguyên. Hành động chưa đủ điều kiện sẽ bị vô hiệu kèm lý do và không trừ lượt. Chỉ khi chiến đấu đã bắt đầu (đã tung xúc xắc) mới không quay lại được. Bấm <b>−</b> để ẩn popup; mở lại bằng nút công cụ tương ứng, lựa chọn đang dở không mất.</p>`);
+  <p>Mọi prompt nhiều bước đều có nút <b>← Quay lại/Hủy</b> hoặc bước xác nhận trước điểm cam kết: quay lại không mất lượt, bài hay tài nguyên. Hành động chưa đủ điều kiện sẽ bị vô hiệu kèm lý do và không trừ lượt. Chỉ khi chiến đấu đã bắt đầu (đã tung xúc xắc) mới không quay lại được. Bấm <b>−</b> để ẩn panel/popup; nút <b>Mở lại</b> ghi rõ tên luôn hiện ở vị trí cố định để mở đúng panel đó, lựa chọn đang dở không mất. Chọn khu/rừng thì bấm nút <b>Khu số · chất</b> trong thanh chọn hoặc bấm trực tiếp trên bản đồ; bản đồ không tự nhảy khung khi chuyển bước.</p>`);
 }
 /* ---------------- Tutorial tương tác trên bản đồ thật ---------------- */
 let TUT=null;
@@ -4715,12 +4799,8 @@ function tutShow(){
     G.prompt={askId:900000+TUT.i,seat:0,title:step.t,kind:"card",highlights:[],
       forestHighlights:[],options:card?[{id:card.id,label:card.name}]:[],phase:"",undoable:false};
   }else G.prompt=null;
-  if(step.kind==="clearing"||step.kind==="forest"){
-    const pos=step.kind==="clearing"?MAP_NODES[step.target]:FORESTS[step.target];
-    MAP_VIEW.k=Math.max(MAP_VIEW.k,1.45);
-    MAP_VIEW.tx=MAP_W/2-pos.x*MAP_VIEW.k;MAP_VIEW.ty=600-pos.y*MAP_VIEW.k;
-    mapClampView();
-  }
+  // Không tự đổi khung bản đồ theo từng bước hướng dẫn: giữ nguyên
+  // vị trí/zoom, khu/rừng đích đã phát sáng và có nút chọn rõ ràng.
   renderMap._sig=null;renderBottom._sig=null;syncView();renderTutorialBar();
 }
 function renderTutorialBar(){
@@ -5446,7 +5526,7 @@ function handleAct(act,arg,el){
     case "map-zoom-out":mapZoomAt(MAP_W/2,MAP_H/2,1/1.35);break;
     case "map-zoom-reset":MAP_VIEW={k:1,tx:0,ty:0};mapApplyView();break;
     case "close-modal":closeModal();break;
-    case "toggle-modal":closeModal();break;
+    case "toggle-modal":toggleModal();break;
     case "toggle-prompt":
       promptCollapsed=true;
       renderPrompt._hiddenAskId=myPrompt()?myPrompt().askId:null;
@@ -5458,7 +5538,11 @@ function handleAct(act,arg,el){
       if(VIEW)renderPrompt(),renderRail();
       break;
     case "toggle-drawer":
-      closeDrawer();break;
+      drawerCollapsed=true;renderDrawer();updateRotateHint();break;
+    case "expand-drawer":
+      drawerCollapsed=false;renderDrawer();updateRotateHint();break;
+    case "reopen-panel":
+      panelCollapsed[arg]=false;if(VIEW)renderBottom();break;
     case "close-drawer":closeDrawer();break;
     case "settings":showSettingsModal();break;
     case "modal-back":showSettingsModal();break;
@@ -5538,12 +5622,16 @@ document.addEventListener("click",e=>{
   const tool=e.target.closest("[data-tool]");
   if(tool){
     const t=tool.dataset.tool;
-    if(t==="rules"){showRules();return;}
+    if(t==="rules"){
+      if(modalKind==="rules"&&modalCollapsed&&$("#modal-bg"))toggleModal();
+      else showRules();
+      return;}
     if(t==="panels"){promptCollapsed=false;renderPrompt._hiddenAskId=null;
       panelCollapsed.faction=false;panelCollapsed.items=false;panelCollapsed.hand=false;
       renderBottom._sig=null;
       if(VIEW){renderPrompt();renderRail();renderBottom();}return;}
-    if(drawerOpen&&drawerTab===t)drawerOpen=false;
+    if(drawerOpen&&drawerTab===t&&drawerCollapsed)drawerCollapsed=false;
+    else if(drawerOpen&&drawerTab===t)drawerOpen=false;
     else{drawerTab=t;drawerOpen=true;drawerCollapsed=false;}
     renderDrawer();updateRotateHint();return;
   }
