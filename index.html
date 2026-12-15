@@ -187,10 +187,15 @@
     box-shadow:0 5px 14px rgba(20,12,2,.4)}
   #top-tools button:hover:not(:disabled){background:linear-gradient(180deg,#fdf3d8,#f0dda9)}
   #top-tools .ic{width:19px;height:19px;color:#7a4d1c}
-  .drawer{position:absolute;top:10px;right:132px;width:min(360px,92vw);max-height:72vh;overflow-y:auto;
+  /* ngăn kéo nằm trên thông báo hành động + gợi ý xoay ngang để nút
+     trong Cài đặt/Nhật ký không bao giờ bị che; vẫn dưới hộp thoại */
+  .drawer{position:absolute;top:10px;right:132px;width:min(360px,92vw);
+    max-height:min(78vh,calc(100vh - 20px));max-height:min(78dvh,calc(100dvh - 20px));
+    overflow-y:auto;
     background:rgba(247,238,210,.98);color:#3d2a12;border:2px solid #a97e3f;border-radius:14px;
-    padding:14px;padding-top:16px;z-index:40;box-shadow:0 14px 36px rgba(20,12,2,.5);font-size:13.5px;line-height:1.55}
-  .drawer h3{color:#8a4d12;margin-bottom:8px;font-family:Georgia,serif;padding-right:36px}
+    padding:14px;padding-top:16px;z-index:58;box-shadow:0 14px 36px rgba(20,12,2,.5);font-size:13.5px;line-height:1.55}
+  .drawer h3{color:#8a4d12;margin-bottom:8px;font-family:Georgia,serif;padding-right:72px}
+  .drawer .drawer-close{right:40px}
   .drawer.collapsed{width:auto;max-height:none;overflow:visible;padding:8px 12px}
   .drawer.collapsed .drawer-body,.drawer.collapsed h3,.drawer.collapsed .collapse-btn{display:none}
   .drawer-tab{display:none;align-items:center;gap:8px;font-weight:800;color:#5b3f16;
@@ -251,6 +256,35 @@
   .chip{display:inline-block;background:#2e4a35;border-radius:999px;padding:2px 9px;margin:2px 2px 2px 0;font-size:12px}
   .chip.off{opacity:.45;text-decoration:line-through}
   .chip.dmg{background:#8c3a2e}
+  /* nút chữ i ở góc mọi lá bài/thẻ: bấm chỉ mở chi tiết, không chọn/chơi lá */
+  .info-i{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;
+    background:#3d2a12;color:#ffd166;border:2px solid #ffd166;
+    font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:900;
+    font-size:17px;line-height:1;box-shadow:0 3px 8px rgba(12,20,8,.55);z-index:6}
+  .info-i:hover:not(:disabled),.info-i:focus-visible{background:#7a4d1c;color:#fff8ec;
+    outline:2px solid #fff8ec;outline-offset:1px}
+  .info-i.small{width:23px;height:23px;min-height:23px;font-size:13.5px;border-width:1.5px}
+  .card-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;
+    padding:2px 3px 2px 9px;vertical-align:middle}
+  .card-chip .chip-label{overflow-wrap:anywhere;line-height:1.25}
+  .quest-row{display:flex;align-items:center;gap:7px;margin:3px 0}
+  .quest-row .quest-text{flex:1;min-width:0}
+  .role-box{position:relative;background:rgba(255,248,220,.12);
+    border:1px solid rgba(255,209,102,.4);border-radius:10px;
+    padding:6px 42px 6px 9px;margin:5px 0}
+  .role-box .info-i{position:absolute;top:6px;right:6px}
+  .pick-card{position:relative}
+  .pick-card .info-i{position:absolute;top:8px;right:8px}
+  .pick-card .pname{padding-right:36px}
+  /* popup chi tiết lá bài: thẻ lớn + thông tin đầy đủ bên cạnh */
+  .card-detail{display:flex;gap:18px;align-items:flex-start}
+  .card-detail .card.big{flex:0 0 auto;margin:0}
+  .card-facts{flex:1;min-width:0}
+  .card-facts .fact{margin:0 0 9px;line-height:1.55}
+  .card-facts .fact b{color:#8a4d12}
+  .settings-body .row button{flex:1 1 auto}
+  .settings-body .seg button{flex:0 0 auto}
   /* bài trên tay: thẳng hàng, hiện rõ toàn bộ mặt bài, cuộn ngang khi nhiều */
   #hand{display:flex;gap:9px;align-items:flex-end;justify-content:center;pointer-events:none;
     overflow-x:auto;overflow-y:visible;padding:16px 6px 4px;min-height:176px;scrollbar-width:thin}
@@ -258,16 +292,21 @@
   .hand-toggle{flex:0 0 auto;align-self:flex-end;background:linear-gradient(180deg,#f7e8c3,#e8d29c);
     color:#4a3410;border:2px solid #a97e3f;border-radius:999px;font-size:13px;padding:8px 14px;
     box-shadow:0 5px 14px rgba(20,12,2,.4)}
-  .card{flex:0 1 126px;min-width:108px;height:168px;border-radius:12px;padding:8px;position:relative;
+  .card-wrap{position:relative;flex:0 1 126px;min-width:108px;height:168px;
+    transition:transform .14s}
+  .card-wrap:hover,.card-wrap:focus-within{transform:translateY(-14px) scale(1.07);z-index:5}
+  .card-wrap.pickable{transform:translateY(-10px)}
+  .card-wrap.pickable:hover,.card-wrap.pickable:focus-within{transform:translateY(-16px) scale(1.07)}
+  .card-wrap .card-info{position:absolute;top:5px;right:5px}
+  .card{width:100%;height:100%;border-radius:12px;padding:8px;position:relative;
     cursor:pointer;overflow:hidden;border:2.5px solid rgba(61,42,18,.75);color:#2b2118;text-align:left;
-    box-shadow:0 6px 14px rgba(12,20,8,.5);transition:transform .14s,box-shadow .14s;
+    box-shadow:0 6px 14px rgba(12,20,8,.5);transition:box-shadow .14s;
     display:flex;flex-direction:column}
-  .card:hover,.card:focus-visible{transform:translateY(-14px) scale(1.07);z-index:5;
-    box-shadow:0 16px 30px rgba(12,20,8,.6);outline:none}
-  .card.pickable{outline:3px solid #ffd166;transform:translateY(-10px)}
-  .card.pickable:hover{transform:translateY(-16px) scale(1.07)}
+  .card:hover,.card:focus-visible{box-shadow:0 16px 30px rgba(12,20,8,.6);outline:none}
+  .card.pickable{outline:3px solid #ffd166}
   .card .csuit{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
-    text-transform:uppercase;letter-spacing:.4px}
+    text-transform:uppercase;letter-spacing:.4px;padding-right:34px}
+  .card.big .csuit{padding-right:0}
   .card .csuit .ic{width:16px;height:16px}
   .card .cart{height:30px;margin:5px 0 3px;border-radius:8px;
     background:rgba(255,252,240,.5);border:1.5px solid rgba(61,42,18,.35);
@@ -289,8 +328,10 @@
   .card.big .cart{height:96px}.card.big .cart .ic{width:72px;height:72px}
   .card.big .cname{font-size:19px}.card.big .cdesc{font-size:13.5px}
   /* lưới vật phẩm dưới phải */
-  .item-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
-  .item-tile{position:relative;background:rgba(255,248,220,.13);
+  .item-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 4px}
+  .item-tile-wrap{position:relative}
+  .item-tile-wrap .tile-info{position:absolute;top:-7px;left:-5px}
+  .item-tile{position:relative;width:100%;height:100%;background:rgba(255,248,220,.13);
     border:1.5px solid rgba(255,209,102,.4);border-radius:10px;padding:6px 2px 4px;text-align:center}
   .item-tile .ic{width:26px;height:26px;color:#ffd166;margin:0 auto}
   .item-tile .iname{font-size:10px;font-weight:700;line-height:1.2;margin-top:2px}
@@ -356,10 +397,19 @@
     #bottombar{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
       grid-template-areas:"faction items" "hand hand";gap:6px;padding:6px 8px
       calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    #faction-panel{grid-area:faction;max-height:12.5vh;font-size:12px;padding:7px 9px}
-    #items-panel{grid-area:items;max-height:12.5vh;font-size:12px;padding:7px 9px}
+    #faction-panel{grid-area:faction;max-height:18vh;font-size:12px;padding:7px 9px}
+    #items-panel{grid-area:items;max-height:18vh;font-size:12px;padding:7px 9px}
     #hand{grid-area:hand;justify-content:flex-start;min-height:148px;padding-top:12px}
-    .card{flex:1 1 0;min-width:0;max-width:108px;height:136px;padding:7px}
+    .card-wrap{flex:1 1 0;min-width:0;max-width:108px;height:136px}
+    .card{padding:7px}
+    .card-wrap .card-info{width:28px;height:28px;min-height:28px;font-size:15px}
+    .card .csuit{font-size:9.5px;letter-spacing:0;padding-right:30px;gap:3px}
+    .card .csuit .ic{width:13px;height:13px}
+    .card .cdesc{font-size:9.5px}
+    .drawer{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+    .card-detail{flex-direction:column;align-items:center}
+    .card-detail .card.big{width:min(200px,72vw);height:272px}
+    .card-facts{width:100%}
     .card .cart{height:26px}.card .cart .ic{width:22px;height:22px}
     .card .cname{font-size:12.5px}.card .cdesc{font-size:10px}
     #toast{bottom:calc(42vh + 10px)}
@@ -404,10 +454,17 @@
     #faction-panel h4,#items-panel h4{font-size:12.5px}
     .item-tile .ic{width:22px;height:22px}
     #hand{min-height:124px;padding:10px 4px 2px;gap:7px}
-    .card{height:116px;flex-basis:96px;min-width:88px;padding:6px}
+    .card-wrap{height:116px;flex-basis:96px;min-width:88px}
+    .card{padding:6px}
+    .card-wrap .card-info{width:27px;height:27px;min-height:27px;font-size:15px}
+    .card .csuit{padding-right:30px}
     .card .cart{height:20px;margin:3px 0 2px}.card .cart .ic{width:17px;height:17px}
     .card .cname{font-size:12px}.card .cdesc{font-size:9.5px;line-height:1.28}
-    .card:hover,.card:focus-visible{transform:translateY(-8px) scale(1.05)}
+    .card-wrap:hover,.card-wrap:focus-within{transform:translateY(-8px) scale(1.05)}
+    .card-detail{gap:14px}
+    .card-detail .card.big{width:158px;height:222px}
+    .card-detail .card.big .cart{height:64px}
+    .card-detail .card.big .cart .ic{width:48px;height:48px}
     .announce-card{gap:11px;padding:10px 16px 9px;max-width:min(560px,92vw)}
     .announce-icons{width:54px;height:54px}.announce-icons .ic{width:36px;height:36px}
     .announce-text{font-size:17px}
@@ -455,9 +512,9 @@
   <div id="mapwrap">
     <svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bản đồ khu rừng"></svg>
     <div id="top-tools">
-      <button data-tool="log"><span class="ic" data-icon="scroll"></span>Nhật ký</button>
-      <button data-tool="rules"><span class="ic" data-icon="book"></span>Luật chơi</button>
-      <button data-tool="settings"><span class="ic" data-icon="gear"></span>Cài đặt</button>
+      <button data-tool="log" title="Nhật ký ván đấu" aria-label="Nhật ký ván đấu"><span class="ic" data-icon="scroll"></span>Nhật ký</button>
+      <button data-tool="rules" title="Luật chơi" aria-label="Luật chơi"><span class="ic" data-icon="book"></span>Luật chơi</button>
+      <button data-tool="settings" title="Cài đặt" aria-label="Cài đặt"><span class="ic" data-icon="gear"></span>Cài đặt</button>
     </div>
     <div id="drawer" class="drawer hidden"></div>
     <div id="announce" class="hidden"></div>
@@ -522,8 +579,8 @@ const SUITS={fox:"Cáo",rabbit:"Thỏ",mouse:"Chuột",bird:"Chim",any:"Bất k�
 const SUIT_COLOR={fox:"#e07b39",rabbit:"#e3b95c",mouse:"#8fae7c",bird:"#6d9fd1"};
 const FACTIONS={
   cat:{name:"Gilded Claw",sub:"Phe Mèo Công Nghiệp",color:"#d96c2c",reach:10,
-    desc:"Quân phủ khắp rừng từ đầu ván. Sản xuất gỗ, xây xưởng và trại quân để ghi điểm ngày càng cao. Ban ngày có 3 hành động (bỏ lá Chim để thêm), được chọn trùng hành động nhiều lần — ví dụ Xây 2 lần trong một lượt — miễn đủ điều kiện/tài nguyên; chỉ Tuyển quân là 1 lần mỗi lượt.",
-    passive:"Ban ngày: 3 hành động + 1 cho mỗi lá Chim bỏ thêm. Chiến đấu, Hành quân, Xây dựng và Tăng ca được lặp lại nhiều lần trong cùng lượt nếu đủ điều kiện/tài nguyên; ngoại lệ duy nhất là Tuyển quân — chỉ 1 lần mỗi lượt. Số hành động còn lại và trạng thái Tuyển quân luôn hiện trên bảng chọn và bảng phe. Pháo Đài (The Keep): chỉ phe Mèo được đặt quân/công trình/thẻ vào khu Pháo Đài (đối thủ vẫn di chuyển vào được); Pháo Đài bị phá thì không dựng lại. Bệnh viện dã chiến: quân bị loại có thể trở về khu Pháo Đài nếu bỏ 1 lá khớp loại khu."},
+    desc:"Quân phủ khắp rừng từ đầu ván. Sản xuất gỗ, xây xưởng và trại quân để ghi điểm ngày càng cao. Ban ngày có 3 hành động (bỏ lá Chim để thêm); mọi hành động đều lặp được nhiều lần trong một lượt, kể cả Tuyển quân 3 lần, miễn còn hành động và đủ điều kiện/tài nguyên.",
+    passive:"Ban ngày: 3 hành động + 1 cho mỗi lá Chim bỏ thêm. Mọi hành động — Chiến đấu, Hành quân, Xây dựng, Tăng ca và Tuyển quân — đều lặp lại nhiều lần trong cùng lượt nếu còn hành động và đủ điều kiện/tài nguyên. Số hành động còn lại luôn hiện trên bảng chọn và bảng phe. Pháo Đài (The Keep): chỉ phe Mèo được đặt quân/công trình/thẻ vào khu Pháo Đài (đối thủ vẫn di chuyển vào được); Pháo Đài bị phá thì không dựng lại. Bệnh viện dã chiến: quân bị loại có thể trở về khu Pháo Đài nếu bỏ 1 lá khớp loại khu."},
   bird:{name:"Sky Court",sub:"Triều Đình Chim",color:"#4a7fb5",reach:7,
     desc:"Chơi bằng Sắc lệnh bắt buộc phải thực hiện hết: thứ tự cột Tuyển quân → Di chuyển → Chiến đấu → Xây tổ, nhưng trong từng cột tự chọn thứ tự các lá. Giữ tổ chim qua đêm để ghi điểm.",
     passive:"Chúa tể rừng: phe Chim thắng khi hòa thống trị một khu. Khinh thường thương mại: chế tạo vật phẩm chỉ nhận 1 điểm thay vì điểm in trên lá, trừ khi thủ lĩnh là Người Kiến Tạo. Trong mỗi cột Sắc lệnh, làm lá nào trước cũng được (ví dụ Di chuyển Thỏ + Chuột thì đi Chuột trước cũng được); chỉ sụp đổ khi một lá thật sự không thực hiện đầy đủ được nữa."},
@@ -656,7 +713,7 @@ function newPlayer(seat,faction,name,isAI){
   const p={seat,faction,name,isAI,score:0,hand:[],crafted:[],effects:[],
     dominance:null,coalition:null,f:{}};
   if(faction==="cat")p.f={supply:25,woodSupply:8,keep:null,
-    buildings:{sawmill:6,workshop:6,recruiter:6},recruited:false};
+    buildings:{sawmill:6,workshop:6,recruiter:6}};
   if(faction==="bird")p.f={supply:20,roosts:7,leader:null,decree:null};
   if(faction==="alliance")p.f={supply:10,bases:3,sympathy:10,supporters:[],officers:0};
   if(faction==="vagabond")p.f={character:null,loc:{type:"forest",id:0},items:[],
@@ -1718,12 +1775,11 @@ async function catTurn(seat){
   await setPhase(seat,"Ban ngày","sun");
   await craftPhase(seat);
   /* Ban ngày phe Mèo: 3 hành động, bỏ mỗi lá Chim thêm 1 hành động.
-     Được chọn trùng hành động nhiều lần trong cùng lượt (Chiến đấu,
-     Hành quân, Xây dựng, Tăng ca lặp được, ví dụ Xây 2 lần) miễn đủ
-     điều kiện/tài nguyên; ngoại lệ duy nhất: Tuyển quân chỉ 1 lần
-     mỗi lượt. Đồng hồ hành động báo rõ số còn lại + trạng thái
-     Tuyển quân, cập nhật ngay sau mỗi hành động. */
-  let actions=3,extraActions=0;p.f.recruited=false;
+     Mọi hành động đều lặp được nhiều lần trong cùng lượt — Chiến đấu,
+     Hành quân, Xây dựng, Tăng ca và Tuyển quân (ví dụ Tuyển quân cả
+     3 hành động) — miễn còn hành động và đủ điều kiện/tài nguyên.
+     Không khóa một-lần-một-lượt cho bất kỳ hành động nào. */
+  let actions=3,extraActions=0;
   let doneCounts={battle:0,march:0,recruit:0,build:0,overwork:0};
   const CAT_ACT_NAME={battle:"Chiến đấu",march:"Hành quân",recruit:"Tuyển quân",
     build:"Xây dựng",overwork:"Tăng ca"};
@@ -1733,9 +1789,8 @@ async function catTurn(seat){
     setActionInfo(seat,actions,
       "Còn "+actions+" hành động"+(extraActions?
         " (đã gồm +"+extraActions+" từ lá Chim)":""),
-      "Tuyển quân: "+(p.f.recruited?"ĐÃ DÙNG — khóa tới lượt sau":"chưa dùng (1 lần/lượt)")+
-      (used?" · Đã làm: "+used:"")+
-      " · Chiến đấu/Hành quân/Xây/Tăng ca lặp được nếu đủ điều kiện");
+      (used?"Đã làm: "+used+" · ":"")+
+      "Mọi hành động lặp được, kể cả Tuyển quân");
   };
   const again=k=>doneCounts[k]?" · đã làm ×"+doneCounts[k]+" — làm nữa được":"";
   let endedEarly=false;
@@ -1759,10 +1814,9 @@ async function catTurn(seat){
       {id:"march",label:(moveSources(seat).length?"Hành quân (2 lần di chuyển)":
           "Hành quân (không di chuyển được)")+again("march"),
         score:6,disabled:!moveSources(seat).length},
-      {id:"recruit",label:p.f.recruited?"Tuyển quân (ĐÃ DÙNG lượt này — chỉ 1 lần/lượt)":
-          recruiterCount===0?"Tuyển quân (không còn Trại)":
-          p.f.supply===0?"Tuyển quân (hết quân dự trữ)":"Tuyển quân ở mọi Trại (1 lần/lượt)",
-        score:8,disabled:p.f.recruited||p.f.supply===0||recruiterCount===0},
+      {id:"recruit",label:(recruiterCount===0?"Tuyển quân (không còn Trại)":
+          p.f.supply===0?"Tuyển quân (hết quân dự trữ)":"Tuyển quân ở mọi Trại")+again("recruit"),
+        score:8-doneCounts.recruit*3,disabled:p.f.supply===0||recruiterCount===0},
       {id:"build",label:(buildTypes.length?"Xây công trình (đang có "+woodOnBoard+" gỗ)":
           "Xây công trình (chưa đủ gỗ nối liền/khu thống trị)")+again("build"),
         score:11,disabled:!buildTypes.length},
@@ -1776,7 +1830,7 @@ async function catTurn(seat){
       {id:"end",label:"Kết thúc Ban ngày ("+actions+" hành động còn lại)",score:actions>1?0:2},
     ];
     const id=await decide(seat,{title:"CÒN "+actions+
-        " HÀNH ĐỘNG — chọn việc (chọn trùng được; Tuyển quân 1 lần/lượt):",
+        " HÀNH ĐỘNG — chọn việc (mọi hành động lặp được):",
       options:opts,undoable:true});
     if(id==="__undo"){const m=restoreUndo();p=G.players[seat];
       if(m&&typeof m==="object"){actions=m.actions;extraActions=m.extraActions||0;
@@ -1850,7 +1904,7 @@ async function catTurn(seat){
             syncView();
           }
         }
-        if(placed>0){p.f.recruited=true;done=true;
+        if(placed>0){done=true;
           log("Phe Mèo tuyển "+placed+" quân tại các Trại Tuyển Quân.");sfx.build();
           syncView();
           await announce("recruiter","cat","Tuyển "+placed+" quân tại các Trại Tuyển Quân.",{dur:1050});
@@ -1930,7 +1984,7 @@ async function catTurn(seat){
   setActionInfo(seat,endedEarly?actions:0,
     endedEarly?"Kết thúc Ban ngày sớm (còn "+actions+" hành động không dùng)":
       "Hết hành động Ban ngày",
-    "Tuyển quân: "+(p.f.recruited?"đã dùng lượt này":"chưa dùng")+" · Sang Hoàng hôn rút bài");
+    "Sang Hoàng hôn rút bài");
   await eveningDraw(seat);
 }
 
@@ -1955,7 +2009,7 @@ async function birdTurn(seat){
     if(!opts.length)break;
     setActionInfo(seat,decreeSize,"Sắc lệnh đang có "+decreeSize+" lá phải thực hiện",
       "Bình minh: đã thêm "+added+"/2 lá (tối đa 1 lá Chim, đã thêm "+birdAdded+" lá Chim)");
-    const id=await decide(seat,{title:"Bổ sung Sắc lệnh: thêm "+(must?"ít nhất 1":"thêm 1")+" lá (tối đa 2, tối đa 1 lá Chim)",
+    const id=await decide(seat,{kind:"card",title:"Bổ sung Sắc lệnh: thêm "+(must?"ít nhất 1":"thêm 1")+" lá (tối đa 2, tối đa 1 lá Chim)",
       kind:"card",options:opts});
     if(!id||id==="done")break;
     const card=p.hand.find(c=>c.id===id);if(!card)break;
@@ -2040,15 +2094,15 @@ async function birdTurn(seat){
       if(!remaining.some(c=>decreeFeasible(seat,col,c.suit))){turmoil=true;break;}
       let idx=0;
       if(remaining.length>1){
-        const cid=await decide(seat,{
+        const cid=await decide(seat,{kind:"card",
           title:(notice?notice+" ":"")+"Sắc lệnh "+label+": chọn lá thực hiện tiếp theo (còn "+
             remaining.length+" lá: "+remaining.map(c=>SUITS[c.suit]).join(", ")+
             "). Trong cột này thứ tự nào cũng được, miễn làm đủ tất cả.",
-          options:remaining.map((c,j)=>({id:String(j),
+          options:remaining.map(c=>({id:c.id,
             label:"Làm lá "+SUITS[c.suit]+(c.kind==="vizier"?" (Cận Thần)":" — "+c.name)+
               (decreeFeasible(seat,col,c.suit)?"":" · hiện chưa làm nổi"),
             score:decreeOrderScore(seat,col,c,remaining)}))});
-        idx=Math.min(Math.max(Number(cid??0)||0,0),remaining.length-1);
+        idx=Math.max(0,remaining.findIndex(c=>c.id===cid));
       }
       const card=remaining[idx];
       if(!decreeFeasible(seat,col,card.suit)){
@@ -2303,6 +2357,8 @@ async function allianceTurn(seat){
     await announce("sympathy","alliance","Lan truyền thiện cảm tới khu "+(ci+1)+".",{dur:1050});
   }
   await setPhase(seat,"Ban ngày","sun");
+  const dayCounts={craft:0,mobilize:0,train:0};
+  const againDay=k=>dayCounts[k]?" · đã làm ×"+dayCounts[k]+" — làm nữa được":"";
   while(true){
     saveUndo();
     setActionInfo(seat,p.f.officers,
@@ -2314,14 +2370,14 @@ async function allianceTurn(seat){
       hasBuilding(i,"alliance","base")&&cardMatches(x,c.suit)));
     const hasBase=G.clearings.some((c,i)=>hasBuilding(i,"alliance","base"));
     const opts=[
-      {id:"craft",label:craftable.length?"Chế tạo bằng thẻ thiện cảm":
-          "Chế tạo (không có lá chế tạo được)",score:craftable.length?9:0,disabled:!craftable.length},
-      {id:"mobilize",label:p.hand.length?"Huy động: chuyển 1 lá trên tay thành ủng hộ":
-          "Huy động (không có bài trên tay)",
+      {id:"craft",label:(craftable.length?"Chế tạo bằng thẻ thiện cảm":
+          "Chế tạo (không có lá chế tạo được)")+againDay("craft"),score:craftable.length?9:0,disabled:!craftable.length},
+      {id:"mobilize",label:(p.hand.length?"Huy động: chuyển 1 lá trên tay thành ủng hộ":
+          "Huy động (không có bài trên tay)")+againDay("mobilize"),
         score:p.f.supporters.length>=6?2:6,disabled:!p.hand.length},
-      {id:"train",label:!hasBase?"Huấn luyện sĩ quan (chưa có Căn Cứ)":
+      {id:"train",label:(!hasBase?"Huấn luyện sĩ quan (chưa có Căn Cứ)":
           trainCards.length?"Huấn luyện sĩ quan (bỏ 1 lá khớp loại Căn Cứ)":
-          "Huấn luyện sĩ quan (không có lá khớp loại Căn Cứ)",
+          "Huấn luyện sĩ quan (không có lá khớp loại Căn Cứ)")+againDay("train"),
         score:p.f.officers>=3?3:8,disabled:!trainCards.length},
       ...dominanceOptions(seat),
       {id:"done",label:"Sang Hoàng hôn (hành động quân sự)",score:1},
@@ -2331,13 +2387,14 @@ async function allianceTurn(seat){
     if(id==="__undo"){restoreUndo();p=G.players[seat];continue;}
     if(!id||id==="done")break;
     if(id.startsWith("dom-")){await handleDominance(seat,id);continue;}
-    if(id==="craft")await craftPhase(seat);
+    if(id==="craft"){const before=p.hand.length;await craftPhase(seat);
+      if(p.hand.length<before)dayCounts.craft++;}
     else if(id==="mobilize"){
       const cid=await decide(seat,{title:"Chuyển lá nào thành bài ủng hộ?",kind:"card",
         options:[...p.hand.map(c=>({id:c.id,label:c.name,score:cardValue(c)})),CANCEL_OPT]});
       if(cid&&cid!=="__cancel"){
         const card=p.hand.find(c=>c.id===cid);
-        if(card){p.hand=p.hand.filter(c=>c.id!==card.id);giveSupporter(p,card);
+        if(card){p.hand=p.hand.filter(c=>c.id!==card.id);giveSupporter(p,card);dayCounts.mobilize++;
           log("Liên Minh huy động thêm 1 lá ủng hộ (tổng "+p.f.supporters.length+").");
           syncView();
           await announce("support","alliance","Huy động thêm 1 lá ủng hộ (tổng "+
@@ -2354,7 +2411,7 @@ async function allianceTurn(seat){
             CANCEL_OPT]});
         if(cid&&cid!=="__cancel")card=p.hand.find(c=>c.id===cid);
       }
-      if(card){discardCard(seat,card);p.f.officers++;
+      if(card){discardCard(seat,card);p.f.officers++;dayCounts.train++;
         log("Liên Minh huấn luyện thêm 1 sĩ quan (tổng "+p.f.officers+").");
         syncView();
         await announce("pawn","alliance","Huấn luyện thêm 1 sĩ quan (tổng "+
@@ -2368,6 +2425,8 @@ async function allianceTurn(seat){
     "Còn "+actions+" hành động quân sự (theo sĩ quan)",
     "Di chuyển/Chiến đấu/Tuyển quân/Tổ chức được chọn trùng nhiều lần nếu đủ điều kiện");
   updateAllianceEvening();
+  const eveCounts={move:0,battle:0,recruit:0,organize:0};
+  const againEve=k=>eveCounts[k]?" · đã làm ×"+eveCounts[k]+" — làm nữa được":"";
   if(actions===0)
     await announce("pawn","alliance","Hoàng hôn: chưa có sĩ quan, không có hành động quân sự.",{dur:1000});
   while(actions>0){
@@ -2375,16 +2434,16 @@ async function allianceTurn(seat){
       &&!hasToken(i,"alliance","sympathy")&&!hasToken(i,"cat","keep"));
     const baseSpots=G.clearings.map((c,i)=>i).filter(i=>hasBuilding(i,"alliance","base"));
     const opts=[
-      {id:"move",label:moveSources(seat).length?"Di chuyển":"Di chuyển (không di chuyển được)",
+      {id:"move",label:(moveSources(seat).length?"Di chuyển":"Di chuyển (không di chuyển được)")+againEve("move"),
         score:6,disabled:!moveSources(seat).length},
-      {id:"battle",label:battleSources(seat).length?"Chiến đấu":"Chiến đấu (không có mục tiêu)",
+      {id:"battle",label:(battleSources(seat).length?"Chiến đấu":"Chiến đấu (không có mục tiêu)")+againEve("battle"),
         score:8,disabled:!battleSources(seat).length},
-      {id:"recruit",label:!baseSpots.length?"Tuyển quân (chưa có Căn Cứ)":
-          p.f.supply===0?"Tuyển quân (hết quân dự trữ)":"Tuyển 1 quân tại Căn Cứ",
+      {id:"recruit",label:(!baseSpots.length?"Tuyển quân (chưa có Căn Cứ)":
+          p.f.supply===0?"Tuyển quân (hết quân dự trữ)":"Tuyển 1 quân tại Căn Cứ")+againEve("recruit"),
         score:7,disabled:p.f.supply===0||!baseSpots.length},
-      {id:"organize",label:p.f.sympathy===0?"Tổ chức (hết thẻ thiện cảm)":
+      {id:"organize",label:(p.f.sympathy===0?"Tổ chức (hết thẻ thiện cảm)":
           organizeSpots.length?"Tổ chức: đổi 1 quân thành thẻ thiện cảm":
-          "Tổ chức (không có khu hợp lệ)",
+          "Tổ chức (không có khu hợp lệ)")+againEve("organize"),
         score:9,disabled:p.f.sympathy===0||!organizeSpots.length},
       {id:"done",label:"Kết thúc hành động quân sự",score:1},
     ];
@@ -2421,7 +2480,7 @@ async function allianceTurn(seat){
           (ci+1)+".",{dur:1050});
       }
     }
-    if(done){actions--;updateAllianceEvening();}
+    if(done){actions--;eveCounts[id]=(eveCounts[id]||0)+1;updateAllianceEvening();}
     else if(!p.isAI)toast("Hành động chưa thực hiện — không mất lượt sĩ quan.");
     syncView();
   }
@@ -2569,6 +2628,7 @@ async function vagabondTurn(seat){
   syncView();
   await setPhase(seat,"Ban ngày","sun");
   p.f.aidThisTurn={};
+  const vagCounts={move:0,battle:0,explore:0,aid:0,quest:0,strike:0,repair:0,craft:0,ability:0};
   while(true){
     saveUndo();
     const readyNow=p.f.items.filter(i=>i.ready&&!i.damaged);
@@ -2627,7 +2687,10 @@ async function vagabondTurn(seat){
       score:5,disabled:!abilityOk});
     opts.push(...dominanceOptions(seat));
     opts.push({id:"done",label:"Kết thúc Ban ngày",score:1});
-    const id=await decide(seat,{title:"Ban ngày của Kẻ Lang Thang — dùng vật phẩm để hành động:",
+    for(const o of opts)if(vagCounts[o.id])
+      o.label+=" · đã làm ×"+vagCounts[o.id]+" — làm nữa được";
+    const readyBefore=readyNow.length;
+    const id=await decide(seat,{title:"Ban ngày của Kẻ Lang Thang — dùng vật phẩm để hành động (lặp được khi còn vật phẩm sẵn sàng):",
       options:opts,undoable:true});
     if(id==="__undo"){restoreUndo();p=G.players[seat];continue;}
     if(!id||id==="done")break;
@@ -2680,6 +2743,7 @@ async function vagabondTurn(seat){
       await announce("ruin","vagabond","Khám phá tàn tích khu "+(ci+1)+
         ", nhận "+(item?ITEMS[item]:"không có gì")+".",{dur:1200});
       addScore(seat,1,"khám phá tàn tích");
+      vagCounts.explore++;
     }
     else if(id==="aid")await vagabondAid(seat);
     else if(id==="quest"){
@@ -2747,6 +2811,8 @@ async function vagabondTurn(seat){
       const done=await characterAbility(seat);
       if(done==="endDay")break;
     }
+    if(vagCounts[id]!==undefined&&
+      p.f.items.filter(i=>i.ready&&!i.damaged).length<readyBefore)vagCounts[id]++;
     syncView();
   }
   await setPhase(seat,"Hoàng hôn","moon");
@@ -3128,7 +3194,7 @@ function render(){
   $("#lobby").classList.add("hidden");
   $("#game").classList.remove("hidden");
   renderPrompt();renderRail();renderMap();renderBottom();renderAnnounce();
-  if(drawerOpen)renderDrawer();
+  renderDrawer(); // luôn đồng bộ: đóng thì ẩn hẳn, không để ngăn cũ che ván mới
   updateRotateHint();
 }
 function renderPrompt(){
@@ -3153,8 +3219,11 @@ function renderPrompt(){
     <div class="am-big">${esc(ai.big)}</div>
     <div><div class="am-main">${esc(FACTIONS[VIEW.players[ai.seat].faction].name)} — ${esc(ai.main)}</div>
     ${ai.detail?`<div class="am-detail">${esc(ai.detail)}</div>`:""}</div></div>`:"";
-  opts.innerHTML="";
   const mp=myPrompt();
+  const optsKey=mp?mp.askId+"|"+mp.options.map(o=>o.id+":"+(o.disabled?1:0)+":"+o.label).join(",")
+    +"|"+(mp.undoable&&!(VIEW.undoLocked??undoLocked)?"undo":""):"none";
+  const rebuildOpts=optsKey!==renderPrompt._optsKey;
+  if(rebuildOpts){renderPrompt._optsKey=optsKey;opts.innerHTML="";}
   // Bảng chọn ẩn xuống thành thanh nhỏ, prompt không bị hủy;
   // thanh nhỏ nhấp nháy khi tới lượt mình phải chọn.
   const promptbar=$("#promptbar");
@@ -3165,7 +3234,7 @@ function renderPrompt(){
     FACTIONS[VIEW.players[mp.seat].faction].name+" · "+mp.title:
     (VIEW.winner!==null?"Ván đã kết thúc":"Đang chờ lượt..."))+
     (ai?" · "+ai.main:"");
-  if(mp){
+  if(mp&&rebuildOpts){
     for(const o of mp.options){
       const b=document.createElement("button");
       b.textContent=o.label;b.disabled=!!o.disabled;
@@ -3173,6 +3242,20 @@ function renderPrompt(){
       else if(mp.options.length<=4)b.className="primary";
       b.onclick=()=>answerChoice(o.id);
       opts.appendChild(b);
+      // Lá bài trong bảng chọn cũng có nút i riêng: xem chi tiết mà
+      // không chọn/chơi lá, prompt đang chờ giữ nguyên.
+      if(mp.kind==="card"){
+        const found=findCard(o.id);
+        if(found){
+          const info=document.createElement("button");
+          info.type="button";info.className="info-i small";
+          info.textContent="i";
+          info.title="Xem chi tiết lá "+found.card.name+" (không chọn lá)";
+          info.setAttribute("aria-label",info.title);
+          info.onclick=e=>{e.stopPropagation();inspectCard(found.card,found.ctx);};
+          opts.appendChild(info);
+        }
+      }
     }
     if(mp.undoable&&!(VIEW.undoLocked??undoLocked)){
       const u=document.createElement("button");
@@ -3192,7 +3275,18 @@ function answerChoice(choice){
   else answerAsk(MYSEAT,mp.askId,choice);
 }
 function renderRail(){
-  const rail=$("#rail");rail.innerHTML="";
+  const rail=$("#rail");
+  const sig=JSON.stringify([VIEW.turnSeat,VIEW.winner,VIEW.round,VIEW.deckCount,
+    VIEW.players.map(p=>[p.faction,p.name,p.isAI,p.score,p.handCount??p.hand.length,
+      p.crafted.length,p.supporterCount??(p.f.supporters?p.f.supporters.length:0),
+      p.dominance?p.dominance.id:null,p.coalition])]);
+  if(sig===renderRail._sig&&rail.childElementCount){
+    if(window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches)
+      rail.style.top=($("#promptbar").offsetHeight+16)+"px";
+    else rail.style.top="";
+    return;
+  }
+  renderRail._sig=sig;rail.innerHTML="";
   for(const p of VIEW.players){
     const f=FACTIONS[p.faction];
     const b=document.createElement("button");
@@ -3261,6 +3355,14 @@ let mapBgCache={key:"",prefix:""};
 function renderMap(){
   const svg=$("#map");const mp=myPrompt();
   const highlights=mp?mp.highlights:[];
+  const wrapEl=$("#mapwrap");
+  const mapSig=JSON.stringify([VIEW.mapType,VIEW.clearings,
+    VIEW.players.map(p=>[p.faction,p.f&&p.f.loc,p.f&&p.f.setupDone]),VIEW.round,
+    mp?mp.kind+":"+highlights.join(","):"",
+    wrapEl.clientWidth,wrapEl.clientHeight,
+    window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches]);
+  if(mapSig===renderMap._sig&&svg.childElementCount)return;
+  renderMap._sig=mapSig;
   // Điện thoại dọc: chuyển vị tọa độ (x↔y) để bản đồ thành 3 cột × 4 hàng,
   // vừa khung dọc và chữ vẫn đứng thẳng; quan hệ kề nhau không đổi.
   const portrait=window.matchMedia("(orientation: portrait) and (max-width: 700px)").matches;
@@ -3551,6 +3653,15 @@ const FACTION_ACTIONS={
 let panelCollapsed={faction:false,items:false,hand:false};
 function renderBottom(){
   const me=VIEW.players[MYSEAT];const f=FACTIONS[me.faction];
+  const mp0=myPrompt();
+  const bottomSig=JSON.stringify([MYSEAT,me,VIEW.itemStock,VIEW.questsOpen,
+    VIEW.dominancePool,panelCollapsed,
+    mp0&&mp0.kind==="card"?mp0.options.map(o=>o.id):null,
+    VIEW.actionInfo&&VIEW.actionInfo.seat===MYSEAT?VIEW.actionInfo:null,
+    VIEW.clearings.reduce((n,c)=>n+c.tokens.filter(t=>t.type==="wood").length,0),
+    VIEW.clearings.reduce((n,c)=>n+c.buildings.filter(b=>b.faction==="bird").length,0)]);
+  if(bottomSig===renderBottom._sig&&$("#hand").childElementCount)return;
+  renderBottom._sig=bottomSig;
   const panel=$("#faction-panel");
   const stat=(icon,label,val,cls)=>`<span class="stat ${cls||""}" title="${esc(label)}">${ic(icon)}${val}</span>`;
   const myInfo=VIEW.winner===null&&VIEW.actionInfo&&VIEW.actionInfo.seat===MYSEAT
@@ -3558,7 +3669,7 @@ function renderBottom(){
   let h=`<button class="collapse-btn" data-act="toggle-panel" data-arg="faction"
       title="${panelCollapsed.faction?"Mở bảng phe":"Ẩn bảng phe xuống"}">${panelCollapsed.faction?"＋":"−"}</button>
     <h4><span class="portrait" style="background:${f.color}">${ic(FACTION_ICON[me.faction])}</span>
-    <span>${esc(f.name)}${myInfo?`<span class="action-badge">${esc(myInfo.main)}</span>`:""}<br><small style="color:#cfe3c8">${esc(f.sub)} · ${me.score}/30 điểm</small></span></h4>
+    <span>${esc(f.name)}<br><small style="color:#cfe3c8">${esc(f.sub)} · ${me.score}/30 điểm</small></span></h4>
     <div class="panel-body">`;
   if(myInfo)h+=`<div class="action-meter" role="status">
     <div class="am-big">${esc(myInfo.big)}</div>
@@ -3568,51 +3679,44 @@ function renderBottom(){
     const wood=VIEW.clearings.reduce((s,c)=>s+c.tokens.filter(t=>t.type==="wood").length,0);
     h+=`<div class="stat-row">${stat("pawn","Quân dự trữ",me.f.supply)}${stat("wood","Gỗ trên bản đồ",wood)}
       ${["sawmill","workshop","recruiter"].map(t=>
-        stat(t,buildingName({type:t})+" trên bản đồ",6-me.f.buildings[t])).join("")}
-      ${stat("recruiter","Tuyển quân lượt này (chỉ 1 lần/lượt)",
-        me.f.recruited?"Tuyển quân: ĐÃ DÙNG":"Tuyển quân: chưa dùng",
-        me.f.recruited?"off":"")}</div>
-      <div>Ban ngày: <b>3 hành động</b> (+1 mỗi lá Chim bỏ thêm), được chọn trùng
-      Chiến đấu/Hành quân/Xây/Tăng ca nhiều lần nếu đủ điều kiện; chỉ Tuyển quân 1 lần/lượt.</div>`;
+        stat(t,buildingName({type:t})+" trên bản đồ",6-me.f.buildings[t])).join("")}</div>
+      <div>Ban ngày: <b>3 hành động</b> (+1/lá Chim bỏ) · mọi hành động lặp được, kể cả Tuyển quân.</div>`;
   }else if(me.faction==="bird"){
     const leader=LEADERS.find(l=>l.id===me.f.leader);
     const roosts=VIEW.clearings.reduce((s,c)=>s+c.buildings.filter(b=>b.faction==="bird").length,0);
     h+=`<div class="stat-row">${stat("pawn","Quân dự trữ",me.f.supply)}${stat("roost","Tổ chim trên bản đồ",roosts)}</div>`;
-    if(leader)h+=`<div style="background:rgba(255,248,220,.12);border:1px solid rgba(255,209,102,.4);
-        border-radius:10px;padding:6px 9px;margin:5px 0">
-        <b>${ic(leader.icon)} Thủ lĩnh: ${esc(leader.name)}</b><br>${esc(leader.desc)}<br>
-        <small>Cận Thần Trung Thành đặt ở cột: ${leader.vizier.map(c=>
-          DECREE_COLS.find(([x])=>x===c)[1]).join(" + ")}</small></div>`;
-    h+=`<div style="margin:4px 0"><b>Sắc lệnh</b> <small>(cột theo thứ tự dưới đây; trong mỗi cột làm lá nào trước cũng được)</small></div>`;
+    h+=`<div style="margin:4px 0"><b>Sắc lệnh</b> <small>(trong mỗi cột làm lá nào trước cũng được)</small></div>`;
     h+=DECREE_COLS.map(([col,label])=>{
         const cards=me.f.decree?me.f.decree[col]:[];
         return `<div><b>${label}:</b> ${cards.length?cards.map(c=>
-          `<span class="chip" style="background:${SUIT_COLOR[c.suit]};color:#222">${SUITS[c.suit]}</span>`).join(""):"—"}</div>`;
+          `<span class="chip card-chip" style="background:${SUIT_COLOR[c.suit]};color:#222"><span class="chip-label">${SUITS[c.suit]} · ${esc(c.name)}</span>${cardInfoBtn(c,"decree:"+col,"small")}</span>`).join(""):"—"}</div>`;
       }).join("");
+    if(leader)h+=`<div class="role-box">
+        ${infoBtn("inspect-leader",leader.id,"Xem chi tiết thủ lĩnh "+leader.name)}
+        <b>${ic(leader.icon)} Thủ lĩnh: ${esc(leader.name)}</b><br>${esc(leader.desc)}</div>`;
   }else if(me.faction==="alliance"){
     h+=`<div class="stat-row">${stat("star","Sĩ quan",me.f.officers)}${stat("base","Căn cứ còn",me.f.bases)}
       ${stat("sympathy","Thẻ thiện cảm còn",me.f.sympathy)}${stat("support","Bài ủng hộ",me.f.supporters.length)}</div>
       Bài ủng hộ: `+
       (me.f.supporters.length?me.f.supporters.map(c=>
-        `<span class="chip" style="background:${SUIT_COLOR[c.suit]};color:#222">${SUITS[c.suit]}</span>`).join(""):"chưa có");
+        `<span class="chip card-chip" style="background:${SUIT_COLOR[c.suit]};color:#222"><span class="chip-label">${SUITS[c.suit]} · ${esc(c.name)}</span>${cardInfoBtn(c,"supporter","small")}</span>`).join(""):"chưa có");
   }else{
     const ch=CHARACTERS.find(c=>c.id===me.f.character);
     h+=`<div class="stat-row">${stat("pin","Đang ở",me.f.loc.type==="forest"?"Rừng "+(me.f.loc.id+1):"Khu "+(me.f.loc.id+1))}</div>`;
-    if(ch)h+=`<div style="background:rgba(255,248,220,.12);border:1px solid rgba(255,209,102,.4);
-        border-radius:10px;padding:6px 9px;margin:5px 0">
+    if(ch)h+=`<div class="role-box">
+        ${infoBtn("inspect-character",ch.id,"Xem chi tiết nhân vật "+ch.name)}
         <b>${ic(ch.icon)} Nhân vật: ${esc(ch.name)}</b><br>${esc(ch.desc)}</div>`;
     h+=`<div class="stat-row">${me.f.items.map(it=>
         `<button class="stat ${it.damaged?"dmg":it.ready?"":"off"}" data-act="inspect-item"
-          data-arg="${it.type}" title="${esc(ITEM_ABILITY[it.type])}">${ic(it.type)}${ITEMS[it.type]}${it.damaged?" (hỏng)":it.ready?"":" (đã dùng)"}</button>`).join("")}</div>
+          data-arg="${it.type}" title="${esc(ITEM_ABILITY[it.type])}">${ic(it.type)}${ITEMS[it.type]}${it.damaged?" (hỏng)":it.ready?"":" (đã dùng)"}<span class="info-i small" data-act="inspect-item" data-arg="${it.type}" role="button" tabindex="0" title="Xem chi tiết vật phẩm ${ITEMS[it.type]}" aria-label="Xem chi tiết vật phẩm ${ITEMS[it.type]}">i</span></button>`).join("")}</div>
       Quan hệ: `+Object.entries(me.f.rel).map(([fac,rel])=>
         `${FACTIONS[fac].name}: <b>${rel==="hostile"?"Thù địch":rel==="allied"?"Đồng minh":rel==="indifferent"?"Trung lập":"mức "+rel}</b>`).join(" · ");
   }
-  h+=`<div style="margin-top:6px"><b>Kỹ năng phe:</b> ${esc(f.passive)}</div>`;
   h+=`<div class="stat-row">${FACTION_ACTIONS[me.faction].map(([icon,label])=>
     `<span class="stat" title="${label}">${ic(icon)}<small>${label}</small></span>`).join("")}</div>`;
-  if(me.effects.length)h+=`Hiệu ứng bền (bấm xem): ${me.effects.map(e=>
-    `<button class="chip" data-act="inspect-effect" data-arg="${e}" title="${esc(EFFECT_DESC[e]||"")}">${effectName(e)}</button>`).join("")}<br>`;
-  if(me.dominance)h+=`⚑ Đang kích hoạt <b>${esc(me.dominance.name)}</b>: ${esc(me.dominance.desc)}`;
+  if(me.effects.length)h+=`Hiệu ứng bền: ${me.effects.map(e=>
+    `<span class="chip card-chip" title="${esc(EFFECT_DESC[e]||"")}"><span class="chip-label">${effectName(e)}</span>${infoBtn("inspect-effect",e,"Xem chi tiết hiệu ứng "+effectName(e),"small")}</span>`).join("")}<br>`;
+  if(me.dominance)h+=`<span class="chip card-chip" style="background:${SUIT_COLOR[me.dominance.suit]};color:#222"><span class="chip-label">⚑ Đang kích hoạt <b>${esc(me.dominance.name)}</b></span>${cardInfoBtn(me.dominance,"active","small")}</span> ${esc(me.dominance.desc)}`;
   if(me.coalition!==null&&VIEW.players[me.coalition])
     h+=`⚑ Liên minh với <b>${esc(FACTIONS[VIEW.players[me.coalition].faction].name)}</b>: đồng minh thắng thì bạn thắng cùng.`;
   h+=`</div>`;
@@ -3640,9 +3744,14 @@ function renderBottom(){
     d.textContent="Không có bài trên tay.";
     hand.appendChild(d);
   }else for(const card of me.hand){
+    const wrap=document.createElement("div");
+    wrap.className="card-wrap"+(pickable.includes(card.id)?" pickable":"");
     const d=document.createElement("button");
     d.className="card suit-"+card.suit+(pickable.includes(card.id)?" pickable":"");
-    d.title=card.name+" — bấm để xem phóng to";
+    d.title=card.name+(pickable.includes(card.id)?
+      " — bấm vào lá để chọn; bấm chữ i ở góc để xem chi tiết mà không chọn":
+      " — bấm để xem chi tiết");
+    d.setAttribute("aria-label",d.title);
     d.innerHTML=`<div class="csuit">${ic(SUIT_ICON[card.suit])}${SUITS[card.suit]}</div>
       <div class="cart">${ic(cardIcon(card))}</div>
       <div class="cname">${esc(card.name)}</div>
@@ -3650,72 +3759,232 @@ function renderBottom(){
       <div class="ccost">${card.cost?ic("craft")+"Chế tạo: "+card.cost.map(c=>SUITS[c]).join(" + "):""}</div>`;
     d.onclick=()=>{
       if(pickable.includes(card.id))answerChoice(card.id);
-      else inspectCard(card);
+      else inspectCard(card,"hand");
     };
-    hand.appendChild(d);
+    wrap.appendChild(d);
+    const info=document.createElement("button");
+    info.type="button";info.className="info-i card-info";
+    info.textContent="i";
+    info.title="Xem chi tiết lá "+card.name+" (không chọn/chơi lá)";
+    info.setAttribute("aria-label",info.title);
+    info.onclick=e=>{e.stopPropagation();inspectCard(card,"hand");};
+    wrap.appendChild(info);
+    hand.appendChild(wrap);
   }
   hydrateIcons(hand);
   // lưới vật phẩm dưới phải: bấm từng món xem khả năng
   const ip=$("#items-panel");
-  const tile=(type,count,empty)=>`<button class="item-tile ${empty?"empty":""}"
-      data-act="inspect-item" data-arg="${type}" title="${esc(ITEM_ABILITY[type])}">
+  const tile=(type,count,empty)=>`<span class="item-tile-wrap"><button class="item-tile ${empty?"empty":""}"
+      data-act="inspect-item" data-arg="${type}" title="${esc(ITEM_ABILITY[type])}"
+      aria-label="Xem chi tiết vật phẩm ${ITEMS[type]}">
       ${ic(type)}<div class="iname">${ITEMS[type]}</div>
-      ${count!==null?`<span class="icount">${count}</span>`:""}</button>`;
+      ${count!==null?`<span class="icount">${count}</span>`:""}</button>${infoBtn("inspect-item",type,"Xem chi tiết vật phẩm "+ITEMS[type],"small tile-info")}</span>`;
   const craftedCount={};me.crafted.forEach(t=>craftedCount[t]=(craftedCount[t]||0)+1);
   let ih=`<button class="collapse-btn" data-act="toggle-panel" data-arg="items"
       title="${panelCollapsed.items?"Mở bảng vật phẩm":"Ẩn bảng vật phẩm xuống"}">${panelCollapsed.items?"＋":"−"}</button>
     <h4>${ic("bag")} Vật phẩm & kho chung</h4><div class="panel-body">`;
-  ih+=`<div class="muted" style="color:#cfe3c8">Đã chế tạo (bấm xem khả năng)</div><div class="item-grid">`+
+  ih+=`<div class="muted" style="color:#cfe3c8">Đã chế tạo</div><div class="item-grid">`+
     (me.crafted.length?Object.entries(craftedCount).map(([t,n])=>tile(t,n,false)).join("")
       :`<div class="muted" style="grid-column:1/-1;color:#cfe3c8">chưa có</div>`)+`</div>`;
   ih+=`<div class="muted" style="color:#cfe3c8">Kho chung</div><div class="item-grid">`+
     Object.entries(VIEW.itemStock).map(([t,n])=>tile(t,n,n===0)).join("")+`</div>`;
   if(VIEW.dominancePool.length)
-    ih+=`Thống lĩnh chờ đổi: ${VIEW.dominancePool.map((c,i)=>
-      `<button class="chip" data-act="inspect-pool" data-arg="${i}">${esc(c.name)}</button>`).join("")}<br>`;
+    ih+=`Thống lĩnh chờ đổi: ${VIEW.dominancePool.map(c=>
+      `<span class="chip card-chip" style="background:${SUIT_COLOR[c.suit]};color:#222"><span class="chip-label">${esc(c.name)}</span>${cardInfoBtn(c,"pool","small")}</span>`).join("")}<br>`;
   if(VIEW.questsOpen.length)
-    ih+=`<b>Nhiệm vụ đang mở:</b><br>`+VIEW.questsOpen.map(q=>
-      `• ${esc(q.name)} (${SUITS[q.suit]}): ${q.items.map(t=>ITEMS[t]).join(" + ")}`).join("<br>");
+    ih+=`<b>Nhiệm vụ đang mở:</b>`+VIEW.questsOpen.map(q=>
+      `<div class="quest-row"><span class="quest-text">• ${esc(q.name)} (${SUITS[q.suit]}): ${q.items.map(t=>ITEMS[t]).join(" + ")}</span>${infoBtn("inspect-quest",q.id,"Xem chi tiết nhiệm vụ "+q.name,"small")}</div>`).join("");
   ih+=`</div>`;
   ip.innerHTML=ih;
   ip.classList.toggle("collapsed",panelCollapsed.items);
   hydrateIcons(ip);
 }
 function effectName(e){return {armor:"Giáp Vỏ Cây",blade:"Gươm Sắc Bén",map:"Bản Đồ Rừng Già",banner:"Cờ Hiệu Chiến Trận"}[e]||e;}
-let modalCollapsed=false,modalTitle="";
-function showModal(html){
+let modalCollapsed=false,modalTitle="",modalKind="",modalReturn="";
+function showModal(html,kind){
+  kind=kind||"info";
+  // Mở Luật/Hướng dẫn/Cài app/Chú thích từ popup Cài đặt ở sảnh thì
+  // có nút quay lại Cài đặt, không làm mất popup đang dùng.
+  if(kind!=="settings"&&modalKind==="settings")modalReturn="settings";
+  else if(kind==="settings")modalReturn="";
+  modalKind=kind;
   modalCollapsed=false;
   const m=html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
   modalTitle=m?m[1].replace(/<[^>]+>/g,"").trim():"Thông tin";
-  $("#modal-root").innerHTML=`<div class="modal-bg" id="modal-bg"><div class="modal">
+  $("#modal-root").innerHTML=`<div class="modal-bg" id="modal-bg"><div class="modal" role="dialog" aria-label="${esc(modalTitle)}">
     <button class="collapse-btn" data-act="toggle-modal"
       title="Ẩn hộp thoại xuống" aria-label="Ẩn hộp thoại xuống">−</button>
     <button class="modal-tab" data-act="toggle-modal" title="Mở lại hộp thoại">
       <span class="tab-title">${esc(modalTitle)}</span><span class="tab-open">＋ Mở</span></button>
     <div class="modal-body">${html}
-    <div style="margin-top:16px;text-align:right"><button class="primary" data-act="close-modal">Đóng</button></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end">
+      ${modalReturn==="settings"&&kind!=="settings"?`<button data-act="modal-back">← Quay lại Cài đặt</button>`:""}
+      <button class="primary" data-act="close-modal">Đóng</button></div>
     </div></div></div>`;
   hydrateIcons($("#modal-root"));
+  updateRotateHint();
 }
 function toggleModal(){
   modalCollapsed=!modalCollapsed;
   const bg=$("#modal-bg");if(bg)bg.classList.toggle("collapsed",modalCollapsed);
+  updateRotateHint();
 }
-function closeModal(){$("#modal-root").innerHTML="";modalCollapsed=false;}
-function inspectItem(type){
-  showModal(`<h2>${ic(type)} ${ITEMS[type]}</h2><p>${esc(ITEM_ABILITY[type]||"")}</p>
-    <p class="muted">Chỉ Lone Wanderer dùng vật phẩm để hành động; các phe khác chế tạo vật phẩm để ghi điểm và chờ Lang Thang viện trợ lấy đi.</p>`);
+function closeModal(){
+  $("#modal-root").innerHTML="";modalCollapsed=false;modalKind="";modalReturn="";
+  updateRotateHint();
 }
-function inspectEffect(e){
-  showModal(`<h2>${esc(effectName(e))}</h2><p>${esc(EFFECT_DESC[e]||"")}</p>`);
+/* Nút chữ i ở góc lá bài/thẻ: chỉ mở popup chi tiết, không bao giờ
+   kích hoạt chọn/chơi lá (nút i là phần tử riêng, bộ xử lý tập trung
+   nhận diện data-act của chính nút i trước). */
+function infoBtn(act,arg,label,cls,ctx){
+  return `<button type="button" class="info-i ${cls||""}" data-act="${act}"
+    data-arg="${esc(arg)}"${ctx?` data-ctx="${esc(ctx)}"`:""}
+    title="${esc(label)}" aria-label="${esc(label)}">i</button>`;
 }
-function inspectCard(card){
-  showModal(`<div class="card big suit-${card.suit}">
+function cardInfoBtn(card,ctx,cls){
+  return infoBtn("inspect-card",card.id,"Xem chi tiết lá "+card.name,cls||"",ctx||"hand");
+}
+function findCard(id){
+  if(!VIEW||!id)return null;
+  for(const p of VIEW.players){
+    const inHand=(p.hand||[]).find(c=>c.id===id);
+    if(inHand)return {card:inHand,ctx:"hand"};
+    if(p.dominance&&p.dominance.id===id)return {card:p.dominance,ctx:"active"};
+    if(p.f&&p.f.decree)for(const[col]of DECREE_COLS){
+      const c=p.f.decree[col].find(x=>x.id===id);
+      if(c)return {card:c,ctx:"decree:"+col};
+    }
+    if(p.f&&p.f.supporters){
+      const c=p.f.supporters.find(x=>x.id===id);
+      if(c)return {card:c,ctx:"supporter"};
+    }
+  }
+  const pool=(VIEW.dominancePool||[]).find(c=>c.id===id);
+  if(pool)return {card:pool,ctx:"pool"};
+  return null;
+}
+const KIND_LABEL={ambush:"Lá Phục Kích",item:"Lá chế tạo vật phẩm",
+  persist:"Thẻ hiệu ứng bền",instant:"Lá hiệu ứng tức thời",
+  dominance:"Lá Thống lĩnh",vizier:"Lá Cận Thần Trung Thành"};
+function craftCondition(extra){
+  return "Chế tạo trong lượt của bạn khi game hỏi chế tạo: cần nguồn chế tạo khớp từng biểu tượng chi phí "+
+    "(Mèo: Xưởng Chế Tác; Chim: Tổ Chim; Liên Minh: thẻ thiện cảm; Lang Thang: dùng Búa sẵn sàng tại khu khớp mọi biểu tượng). "+
+    "Mỗi nguồn chế tạo chỉ dùng 1 lần mỗi lượt."+(extra?" "+extra:"");
+}
+function cardCondition(card,ctx){
+  const suit=SUITS[card.suit];
+  let base="";
+  if(card.kind==="ambush")base="Chỉ đánh trong chiến đấu tại khu "+suit+
+    (card.suit==="bird"?" (lá Chim dùng ở mọi loại khu)":"")+
+    " khi bị tấn công; bên tấn công có thể đánh lá Phục Kích của mình để hủy phục kích. "+
+    "Ngoài chiến đấu, lá này dùng như lá "+suit+" thường để trả chi phí hoặc hành động cần lá khớp loại khu.";
+  else if(card.kind==="item")base=craftCondition(
+    "Vật phẩm "+ITEMS[card.item]+" phải còn trong kho chung mới chế tạo được. Chế tạo xong nhận vật phẩm và "+
+    card.points+" điểm (phe Chim chỉ nhận 1 điểm do Khinh thường thương mại, trừ thủ lĩnh Người Kiến Tạo); "+
+    "Lang Thang cầm luôn vật phẩm, các phe khác để ở kho đã chế tạo chờ viện trợ.");
+  else if(card.kind==="persist")base=craftCondition(
+    "Hiệu ứng áp dụng ngay khi chế tạo và giữ cả ván; không chế tạo trùng hiệu ứng đang có.");
+  else if(card.kind==="instant")base=craftCondition(
+    "Chế tạo xong nhận ngay "+card.points+" điểm rồi bỏ lá.");
+  else if(card.kind==="dominance")base="Chỉ có trong ván 3 người trở lên. Đủ 10 điểm, kích hoạt vào Ban ngày "+
+    "(Lang Thang chỉ ở ván 4 người: kích hoạt để lập liên minh với người ít điểm nhất và thắng cùng họ). "+
+    "Kích hoạt xong ngừng ghi điểm và không quay lại được; thắng ở đầu Bình minh lượt sau nếu vẫn giữ điều kiện thống trị. "+
+    "Lá Thống lĩnh bị bỏ sẽ đặt cạnh bản đồ, người khác đổi 1 lá khớp loại khu để lấy.";
+  else if(card.kind==="vizier")base="Lá Chim cố định của thủ lĩnh Triều Đình Chim, không nằm trong bộ bài và không bỏ được. "+
+    "Ban ngày phải thực hiện hành động của cột nó đang đứng tại khu bất kỳ; triều đại sụp đổ thì lá này trở lại Sắc lệnh theo cột của thủ lĩnh mới.";
+  else base="Dùng như lá "+suit+" khi hành động yêu cầu lá khớp loại khu.";
+  if(ctx&&ctx.startsWith("decree:")){
+    const col=ctx.slice(7);
+    const label=(DECREE_COLS.find(([c])=>c===col)||[])[1]||col;
+    base+=" Lá này đang nằm trong Sắc lệnh, cột "+label+": Ban ngày bắt buộc thực hiện hành động "+label+
+      " tại khu "+(card.suit==="bird"?"bất kỳ":suit)+
+      "; trong cùng cột làm lá nào trước cũng được, chỉ sụp đổ triều đại khi một lá thật sự không thực hiện đầy đủ được nữa.";
+  }else if(ctx==="supporter"){
+    base+=" Lá này đang là bài ủng hộ úp của Liên Minh: dùng để trả chi phí nổi dậy/lan truyền thiện cảm theo loại khu"+
+      (card.suit==="bird"?" (lá Chim thay được mọi loại)":"")+
+      ". Chưa có căn cứ thì Liên Minh giữ tối đa 5 lá ủng hộ.";
+  }else if(ctx==="pool"){
+    base+=" Lá này đang đặt cạnh bản đồ chờ đổi: vào Ban ngày, đổi 1 lá trên tay khớp loại khu (không phải lá Thống lĩnh) để lấy nó.";
+  }else if(ctx==="active"){
+    base+=" Lá này đã được kích hoạt: người chơi không ghi điểm nữa và phải giữ điều kiện thống trị qua lượt của mọi đối thủ.";
+  }
+  return base;
+}
+function inspectCard(card,ctx){
+  if(!card)return;
+  ctx=ctx||"hand";
+  const costText=card.cost?card.cost.map(c=>SUITS[c]).join(" + ")+
+    (card.cost.includes("any")?" (nguồn bất kỳ loại khu nào cũng được)":"")
+    :"Không có chi phí chế tạo";
+  showModal(`<h2>${esc(card.name)}</h2>
+  <div class="card-detail">
+    <div class="card big suit-${card.suit}">
       <div class="csuit">${ic(SUIT_ICON[card.suit])}${SUITS[card.suit]}${card.suit==="bird"?" (thay được mọi loại)":""}</div>
       <div class="cart">${ic(cardIcon(card))}</div>
       <div class="cname">${esc(card.name)}</div>
       <div class="cdesc">${esc(card.desc)}</div>
       <div class="ccost">${card.cost?ic("craft")+"Chi phí chế tạo: "+card.cost.map(c=>SUITS[c]).join(" + "):""}</div>
+    </div>
+    <div class="card-facts">
+      <p class="fact"><b>Loại lá:</b> ${esc(KIND_LABEL[card.kind]||"Lá bài")}</p>
+      <p class="fact"><b>Loại khu:</b> ${SUITS[card.suit]}${card.suit==="bird"?" — lá Chim thay được mọi loại khu (Cáo/Thỏ/Chuột)":""}</p>
+      <p class="fact"><b>Chi phí chế tạo:</b> ${esc(costText)}</p>
+      <p class="fact"><b>Hiệu ứng:</b> ${esc(card.desc)}${card.kind==="item"?" Vật phẩm nhận được: "+ITEMS[card.item]+". Khả năng: "+esc(ITEM_ABILITY[card.item]||""):""}</p>
+      <p class="fact"><b>Điều kiện dùng:</b> ${esc(cardCondition(card,ctx))}</p>
+    </div>
+  </div>`);
+  hydrateIcons($("#modal-root"));
+}
+function inspectCardById(id,ctx){
+  const found=findCard(id);
+  if(found)inspectCard(found.card,ctx||found.ctx);
+}
+function inspectQuest(q){
+  if(!q)return;
+  showModal(`<h2>Nhiệm vụ: ${esc(q.name)}</h2>
+    <div class="card-facts">
+      <p class="fact"><b>Loại khu:</b> ${SUITS[q.suit]}</p>
+      <p class="fact"><b>Vật phẩm cần dùng:</b> ${q.items.map(t=>ITEMS[t]).join(" + ")}</p>
+      <p class="fact"><b>Hiệu ứng:</b> Hoàn thành xong chọn nhận điểm bằng số nhiệm vụ loại ${SUITS[q.suit]} đã hoàn thành (kể cả nhiệm vụ này), hoặc rút 2 lá. Sau đó mở nhiệm vụ mới thay thế.</p>
+      <p class="fact"><b>Điều kiện dùng:</b> Chỉ Lone Wanderer hoàn thành được, vào Ban ngày khi đang đứng tại khu ${SUITS[q.suit]} và có đủ vật phẩm ${q.items.map(t=>ITEMS[t]).join(" + ")} sẵn sàng, chưa hỏng; vật phẩm dùng xong sẽ bị dùng (exhaust) tới lần làm mới sau.</p>
+    </div>`);
+  hydrateIcons($("#modal-root"));
+}
+function inspectLeader(id){
+  const l=LEADERS.find(x=>x.id===id);if(!l)return;
+  showModal(`<h2>${ic(l.icon)} Thủ lĩnh: ${esc(l.name)}</h2>
+    <div class="card-facts">
+      <p class="fact"><b>Kỹ năng:</b> ${esc(l.desc.replace(/^Kỹ năng:\s*/,""))}</p>
+      <p class="fact"><b>Cận Thần Trung Thành:</b> 2 lá Chim cố định đặt ở cột ${l.vizier.map(c=>DECREE_COLS.find(([x])=>x===c)[1]).join(" + ")} trong Sắc lệnh.</p>
+      <p class="fact"><b>Điều kiện:</b> Thủ lĩnh của Triều Đình Chim, chọn khi thiết lập ván. Khi triều đại sụp đổ phải đổi thủ lĩnh khác; thủ lĩnh đã dùng không chọn lại cho tới khi đã dùng hết cả 4.</p>
+    </div>`);
+  hydrateIcons($("#modal-root"));
+}
+function inspectCharacter(id){
+  const c=CHARACTERS.find(x=>x.id===id);if(!c)return;
+  showModal(`<h2>${ic(c.icon)} Nhân vật: ${esc(c.name)}</h2>
+    <div class="card-facts">
+      <p class="fact"><b>Kỹ năng:</b> ${esc(c.desc)}</p>
+      <p class="fact"><b>Vật phẩm khởi đầu:</b> ${c.items.map(t=>ITEMS[t]).join(", ")}</p>
+      <p class="fact"><b>Điều kiện dùng:</b> Nhân vật của Lone Wanderer, chọn khi thiết lập ván. Kỹ năng nhân vật dùng Đuốc sẵn sàng vào Ban ngày tại một khu (không dùng trong rừng), trừ khi kỹ năng ghi khác.</p>
+    </div>`);
+  hydrateIcons($("#modal-root"));
+}
+function inspectItem(type){
+  showModal(`<h2>${ic(type)} Vật phẩm: ${ITEMS[type]}</h2>
+    <div class="card-facts">
+      <p class="fact"><b>Khả năng:</b> ${esc(ITEM_ABILITY[type]||"")}</p>
+      <p class="fact"><b>Chi phí chế tạo:</b> theo chi phí in trên lá chế tạo vật phẩm ${ITEMS[type]} (nguồn chế tạo khớp từng biểu tượng; xem nút i trên lá đó).</p>
+      <p class="fact"><b>Điều kiện dùng:</b> Chỉ Lone Wanderer dùng vật phẩm để hành động: vật phẩm phải sẵn sàng và chưa hỏng, dùng xong bị dùng (exhaust) tới Bình minh, sát thương làm hỏng vật phẩm. Các phe khác chế tạo vật phẩm để ghi điểm và chờ Lang Thang viện trợ lấy đi.</p>
+    </div>`);
+  hydrateIcons($("#modal-root"));
+}
+function inspectEffect(e){
+  showModal(`<h2>Thẻ hiệu ứng bền: ${esc(effectName(e))}</h2>
+    <div class="card-facts">
+      <p class="fact"><b>Hiệu ứng:</b> ${esc(EFFECT_DESC[e]||"")}</p>
+      <p class="fact"><b>Chi phí chế tạo gốc:</b> 2 nguồn chế tạo khớp loại khu của lá (lá Chim: 2 nguồn bất kỳ).</p>
+      <p class="fact"><b>Điều kiện dùng:</b> Hiệu ứng đã chế tạo, áp dụng tự động và giữ cả ván; mỗi người chơi chỉ có tối đa một bản của hiệu ứng này.</p>
     </div>`);
   hydrateIcons($("#modal-root"));
 }
@@ -3731,10 +4000,8 @@ function inspectFaction(seat){
   }
   if(p.faction==="cat"){
     const wood=VIEW.clearings.reduce((s,c)=>s+c.tokens.filter(t=>t.type==="wood").length,0);
-    extra=`<p>Ban ngày: <b>3 hành động</b> (+1 mỗi lá Chim bỏ thêm), được chọn trùng
-      Chiến đấu/Hành quân/Xây/Tăng ca nhiều lần nếu đủ điều kiện.<br>
-      Tuyển quân lượt này: <b>${p.f.recruited?"ĐÃ DÙNG (khóa tới lượt sau)":"chưa dùng"}</b>
-      (chỉ 1 lần/lượt) · Gỗ trên bản đồ: ${wood} · Quân dự trữ: ${p.f.supply}.</p>`;
+    extra=`<p>Ban ngày: <b>3 hành động</b> (+1 mỗi lá Chim bỏ thêm); mọi hành động lặp được nhiều lần, kể cả Tuyển quân, nếu còn hành động và đủ điều kiện.<br>
+      Gỗ trên bản đồ: ${wood} · Quân dự trữ: ${p.f.supply}.</p>`;
   }
   if(p.faction==="alliance"){
     extra=`<p>Sĩ quan: <b>${p.f.officers}</b> (Hoàng hôn có ${p.f.officers} hành động quân sự) ·
@@ -3803,7 +4070,7 @@ function backToLobby(){
   pendingAsks={};clearAnnouncements();
   if(MODE==="host"&&roomChannel)
     roomChannel.send({type:"broadcast",event:"msg",payload:{type:"ended"}});
-  G=null;VIEW=null;STARTING=false;drawerOpen=false;drawerCollapsed=false;
+  G=null;VIEW=null;STARTING=false;drawerOpen=false;drawerCollapsed=false;renderDrawer();
   promptCollapsed=false;
   closeModal();
   $("#game").classList.add("hidden");
@@ -3811,16 +4078,49 @@ function backToLobby(){
   renderLobby();
 }
 
-/* ---------------- Ngăn kéo: nhật ký / cài đặt ---------------- */
-let drawerOpen=false,drawerTab="log",drawerCollapsed=false;
+/* ---------------- Ngăn kéo: nhật ký / cài đặt ----------------
+   Cài đặt dùng chung một bộ nút cho sảnh (popup) và trong trận
+   (ngăn kéo). Ngăn kéo chỉ vẽ lại khi nội dung thật sự đổi: trước
+   đây mỗi lần vẽ lại ván đấu đều thay toàn bộ nút trong ngăn kéo,
+   bấm trúng lúc máy đang đi lượt là nút bị thay giữa chừng nên
+   tưởng nút chết. */
+let drawerOpen=false,drawerTab="log",drawerCollapsed=false,drawerSig="";
+function settingsControlsHTML(inGame){
+  return `<div class="settings-body">
+    <div class="row"><button data-act="toggle-music">${SET.music?"🔊 Nhạc nền: Bật":"🔇 Nhạc nền: Tắt"}</button>
+    <button data-act="toggle-sfx">${SET.sfx?"🔊 Hiệu ứng âm thanh: Bật":"🔇 Hiệu ứng âm thanh: Tắt"}</button></div>
+    <div class="row"><span>Tốc độ máy chơi:</span>
+      <span class="seg">${[["0","Chậm"],["1","Vừa"],["2","Nhanh"]].map(([v,l])=>
+        `<button class="${SET.speed==v?"on":""}" data-act="set-speed" data-arg="${v}">${l}</button>`).join("")}</span></div>
+    <div class="row"><button data-act="tutorial">Hướng dẫn</button>
+    <button data-act="rules">Luật chơi</button></div>
+    <div class="row"><button data-act="install-app">📲 Cài app</button>
+    <button data-act="fullscreen">⛶ Toàn màn hình + xoay ngang</button></div>
+    ${inGame?`<div class="row"><button class="danger" data-act="back-lobby">Thoát về sảnh</button></div>`:""}
+  </div>`;
+}
+function showSettingsModal(){
+  showModal(`<h2>Cài đặt</h2>${settingsControlsHTML(false)}`,"settings");
+}
+function refreshSettingsUI(){
+  if(drawerOpen&&drawerTab==="settings")renderDrawer();
+  if(modalKind==="settings"&&$("#modal-bg")&&!modalCollapsed)showSettingsModal();
+}
 function renderDrawer(){
   const d=$("#drawer");
-  if(!drawerOpen){d.classList.add("hidden");return;}
+  if(!drawerOpen){d.classList.add("hidden");drawerSig="";return;}
   d.classList.remove("hidden");
   d.classList.toggle("collapsed",drawerCollapsed);
+  const sig=drawerTab+"|"+drawerCollapsed+"|"+(drawerTab==="settings"
+    ?SET.music+"/"+SET.sfx+"/"+SET.speed
+    :(VIEW?VIEW.log.length+":"+(VIEW.log.length?VIEW.log[VIEW.log.length-1].m:""):"none"));
+  if(sig===drawerSig&&d.innerHTML)return; // nút đang hiện giữ nguyên, không thay giữa chừng
+  drawerSig=sig;
   const tabLabel=drawerTab==="log"?"Nhật ký ván đấu":"Cài đặt";
-  const head=`<button class="collapse-btn" data-act="toggle-drawer"
-      title="Ẩn ${tabLabel} xuống" aria-label="Ẩn xuống">−</button>
+  const head=`<button class="collapse-btn drawer-close" data-act="close-drawer"
+      title="Đóng ${tabLabel}" aria-label="Đóng ${tabLabel}">✕</button>
+    <button class="collapse-btn" data-act="toggle-drawer"
+      title="Ẩn ${tabLabel} xuống" aria-label="Ẩn ${tabLabel} xuống">−</button>
     <button class="drawer-tab" data-act="toggle-drawer" title="Mở lại ${tabLabel}">
       <span>${tabLabel}</span><span class="tab-open">＋ Mở</span></button>`;
   if(drawerTab==="log"){
@@ -3829,23 +4129,16 @@ function renderDrawer(){
       :"<p>Chưa có ván đấu.</p>")+"</div>";
     d.scrollTop=d.scrollHeight;
   }else if(drawerTab==="settings"){
-    d.innerHTML=head+`<h3>Cài đặt</h3><div class="drawer-body">
-      <div class="row"><button data-act="toggle-music">${SET.music?"🔊 Nhạc nền: Bật":"🔇 Nhạc nền: Tắt"}</button>
-      <button data-act="toggle-sfx">${SET.sfx?"🔊 Hiệu ứng âm thanh: Bật":"🔇 Hiệu ứng âm thanh: Tắt"}</button></div>
-      <div class="row"><span>Tốc độ máy chơi:</span>
-        <span class="seg">${[["0","Chậm"],["1","Vừa"],["2","Nhanh"]].map(([v,l])=>
-          `<button class="${SET.speed==v?"on":""}" data-act="set-speed" data-arg="${v}">${l}</button>`).join("")}</span></div>
-      <div class="row"><button data-act="tutorial">Hướng dẫn tương tác</button>
-      <button data-act="rules">Luật chơi chi tiết</button></div>
-      <div class="row"><button data-act="install-app">📲 Cài app lên điện thoại</button>
-      <button data-act="fullscreen">⛶ Toàn màn hình + xoay ngang</button></div>
-      <div class="row"><button class="danger" data-act="back-lobby">Thoát về sảnh</button></div>
-      <p class="muted">Hoàn tác chỉ dùng được trước khi chiến đấu bắt đầu. Bài trên tay và bài ủng hộ của đối thủ luôn được che.</p></div>`;
+    d.innerHTML=head+`<h3>Cài đặt</h3><div class="drawer-body">${settingsControlsHTML(true)}</div>`;
   }
+  updateRotateHint();
 }
-function toggleMusic(){SET.music=!SET.music;if(SET.music){ac();startMusic();}else stopMusic();renderDrawer();}
-function toggleSfx(){SET.sfx=!SET.sfx;renderDrawer();}
-function setSpeed(v){SET.speed=v;renderDrawer();}
+function closeDrawer(){
+  drawerOpen=false;drawerCollapsed=false;renderDrawer();updateRotateHint();
+}
+function toggleMusic(){SET.music=!SET.music;if(SET.music){ac();startMusic();}else stopMusic();refreshSettingsUI();}
+function toggleSfx(){SET.sfx=!SET.sfx;refreshSettingsUI();}
+function setSpeed(v){SET.speed=v;refreshSettingsUI();}
 
 /* ---------------- Luật chơi & hướng dẫn ---------------- */
 function showRules(){
@@ -3861,7 +4154,7 @@ function showRules(){
   <p>Kích hoạt xưởng/tổ/thẻ thiện cảm khớp loại khu để trả chi phí in trên lá: nhận vật phẩm + điểm, hiệu ứng lâu dài, hoặc hiệu ứng tức thời. Kẻ Lang Thang chế tạo bằng Búa tại khu khớp mọi biểu tượng chi phí.</p>
   <h3>Bốn phe</h3>
   <p><b>Thiết lập:</b> thứ tự Mèo → Chim → Liên Minh → Lang Thang. Phe Mèo chọn góc Pháo Đài rồi tự chọn khu đặt Xưởng Cưa, Xưởng Chế Tác, Trại Tuyển Quân ở khu Pháo Đài hoặc khu kề còn ô. Có phe Mèo trong ván thì Tổ Chim + 6 quân khởi đầu của phe Chim bắt buộc ở góc đối diện chéo với Pháo Đài; không có Mèo mới được chọn góc. Liên Minh rút 3 lá ủng hộ úp. Lang Thang chọn nhân vật và khu rừng ẩn náu, mở 3 nhiệm vụ.</p>
-  <p><b>Gilded Claw (Mèo):</b> Bình minh xưởng cưa sản xuất gỗ. Ban ngày có <b>3 hành động</b>, bỏ mỗi lá Chim thêm 1 hành động. Được <b>chọn trùng hành động nhiều lần</b> trong cùng lượt — Chiến đấu, Hành quân (2 lần di chuyển), Xây dựng và Tăng ca lặp lại được, ví dụ Xây 2 lần trong một lượt — miễn đủ điều kiện/tài nguyên (gỗ nối liền, khu thống trị, lá khớp khu...). Ngoại lệ duy nhất: <b>Tuyển quân ở mọi trại chỉ 1 lần mỗi lượt</b>, dùng rồi sẽ bị khóa tới lượt sau. Số hành động còn lại (kể cả hành động cộng thêm từ lá Chim), số lần từng hành động đã làm và trạng thái Tuyển quân đã dùng/chưa dùng luôn hiện nổi bật trên bảng chọn và bảng phe, cập nhật ngay sau mỗi hành động. Quân bị loại có thể về Pháo Đài nếu bỏ lá khớp loại khu (Bệnh viện dã chiến).</p>
+  <p><b>Gilded Claw (Mèo):</b> Bình minh xưởng cưa sản xuất gỗ. Ban ngày có <b>3 hành động</b>, bỏ mỗi lá Chim thêm 1 hành động. <b>Mọi hành động đều lặp được nhiều lần</b> trong cùng lượt — Chiến đấu, Hành quân (2 lần di chuyển), Xây dựng, Tăng ca và Tuyển quân (ví dụ Tuyển quân cả 3 hành động) — miễn còn hành động và đủ điều kiện/tài nguyên. Số hành động còn lại luôn hiện trên bảng chọn và bảng phe. Quân bị loại có thể về Pháo Đài nếu bỏ lá khớp loại khu (Bệnh viện dã chiến).</p>
   <p><b>Đồng hồ hành động:</b> phe đang đi lượt luôn có thanh báo số lượt còn lại trên bảng chọn (và trên bảng phe của bạn khi tới lượt bạn): Mèo là số hành động Ban ngày còn lại; Chim là số lá Sắc lệnh còn phải thực hiện theo từng cột; Liên Minh là lá ủng hộ/sĩ quan và lượt hành động quân sự Hoàng hôn còn lại; Lang Thang là số vật phẩm sẵn sàng. Thanh này cập nhật ngay sau mỗi hành động để bạn tính toán.</p>
   <p><b>Sky Court (Chim):</b> Bình minh bắt buộc thêm 1–2 lá vào Sắc lệnh (tối đa 1 lá Chim). Ban ngày thực hiện <i>toàn bộ</i> Sắc lệnh: thứ tự <b>cột</b> cố định Tuyển quân → Di chuyển → Chiến đấu → Xây tổ, nhưng <b>trong từng cột tự chọn thứ tự các lá</b> — ví dụ cột Di chuyển có lá Thỏ và lá Chuột thì đi khu Chuột trước rồi khu Thỏ sau cũng được, game sẽ hỏi chọn lá tiếp theo trong cột và có nút quay lại chọn lá khác trước điểm cam kết. Miễn thực hiện đủ tất cả các lá thì không bị hủy Sắc lệnh. Chỉ khi một lá thật sự không thực hiện đầy đủ được nữa mới <b>sụp đổ triều đại</b>: mất điểm theo số lá Chim trong Sắc lệnh, đổi thủ lĩnh. Hoàng hôn ghi điểm theo số Tổ Chim.</p>
   <p><b>Freewood Pact (Liên Minh):</b> Bình minh nổi dậy trước (trả 2 lá ủng hộ, quét sạch khu, dựng Căn Cứ + sĩ quan), rồi lan truyền thiện cảm sang khu kề. Ai bước vào khu thiện cảm hoặc phá thẻ thiện cảm phải đưa 1 lá khớp loại (Phẫn nộ). Ban ngày chế tạo/huy động/huấn luyện sĩ quan. Hoàng hôn hành động quân sự theo số sĩ quan.</p>
@@ -3875,8 +4168,8 @@ function showRules(){
 }
 const TUTORIAL_PAGES=[
   ["Chào mừng tới Rừng Tranh Vương","Bốn phe tranh giành 12 khu rừng, mỗi phe chơi một kiểu hoàn toàn khác nhau. Đạt 30 điểm trước để thắng. Thanh quyết định trên cùng luôn cho bạn biết phải chọn gì; khu/lá hợp lệ được viền vàng nhấp nháy."],
-  ["Bố cục màn hình","Bên trái: điểm và bài của từng phe (bấm để xem chi tiết và kỹ năng). Giữa: bản đồ (bấm vào khu/rừng để xem), quân mỗi phe một loài riêng: mèo, cú, chuột liên minh, gấu mèo. Dưới trái: bảng phe của bạn kèm kỹ năng thủ lĩnh/nhân vật. Dưới giữa: bài trên tay thẳng hàng (bấm để xem, viền vàng là lá chọn được). Dưới phải: vật phẩm và kho chung (bấm từng món xem khả năng). Góc phải: nhật ký, luật, cài đặt. Mọi bảng đều có nút − ẩn xuống."],
-  ["Nhịp một lượt","Bình minh → Ban ngày → Hoàng hôn. Phe Mèo sản xuất gỗ rồi làm 3 hành động (bỏ lá Chim thêm hành động; được chọn trùng Chiến đấu/Hành quân/Xây/Tăng ca nhiều lần, ví dụ Xây 2 lần, chỉ Tuyển quân 1 lần/lượt); phe Chim phải thực hiện hết Sắc lệnh; Liên Minh lan thiện cảm rồi hành động quân sự theo sĩ quan; Lang Thang dùng vật phẩm. Thanh đồng hồ trên bảng chọn và bảng phe luôn báo rõ còn mấy hành động/lá Sắc lệnh/lượt sĩ quan/vật phẩm sẵn sàng, cập nhật sau mỗi hành động. Cuối lượt rút bài, bỏ xuống 5 lá."],
+  ["Bố cục màn hình","Giữa: bản đồ, bấm khu/rừng để xem. Dưới: bảng phe, bài trên tay và vật phẩm. Lá viền vàng là lá chọn được; bấm chữ i ở góc lá để xem chi tiết mà không chọn/chơi lá. Góc phải: nhật ký, luật, cài đặt. Mọi bảng đều ẩn xuống được."],
+  ["Nhịp một lượt","Bình minh → Ban ngày → Hoàng hôn. Mèo làm 3 hành động, mọi hành động lặp được kể cả Tuyển quân; Chim thực hiện hết Sắc lệnh; Liên Minh hành động quân sự theo sĩ quan; Lang Thang dùng vật phẩm sẵn sàng. Số lượt còn lại luôn hiện trên bảng chọn. Cuối lượt rút bài, bỏ xuống 5 lá. Bấm chữ i ở góc lá bài để xem chi tiết mà không chọn lá."],
   ["Chiến đấu & chế tạo","Đánh nhau ngay trên bản đồ: phục kích, xúc xắc 0–3, mất quân trước công trình. Chế tạo biến lá bài thành vật phẩm, điểm và hiệu ứng — cần xưởng/tổ/thẻ thiện cảm khớp loại khu."],
   ["Quay lại khi bấm nhầm","Mọi lựa chọn nhiều bước đều có nút ← Quay lại/Hủy hoặc bước xác nhận: quay lại không mất lượt, bài hay tài nguyên. Hành động chưa đủ điều kiện bị vô hiệu kèm lý do. Chỉ khi chiến đấu đã bắt đầu mới không quay lại được. Mọi hành động đều hiện thông báo lớn giữa màn hình, bấm vào để qua nhanh."],
   ["Mẹo ván đầu","Chơi phe Mèo ở độ Dễ để quen nhịp. Xây xưởng cưa sớm để có gỗ, giữ chuỗi khu thống trị nối liền, đừng để Liên Minh lan thiện cảm khắp nơi và đừng cho Lang Thang viện trợ lấy hết vật phẩm của bạn."],
@@ -3923,6 +4216,7 @@ function renderLobby(){
       <button data-act="tutorial">Hướng dẫn</button>
       <button data-act="rules">Luật chơi</button>
       <button data-act="install-app">📲 Cài app</button>
+      <button data-act="settings">⚙ Cài đặt</button>
     </div></div>
     ${LOBBY.tab==="offline"?`
     <div class="panel"><h3>Chọn phe của bạn</h3>
@@ -3938,6 +4232,7 @@ function renderLobby(){
         <div class="pick-grid">
         ${LEADERS.map(l=>`<button class="pick-card ${LOBBY.leader===l.id?"on":""}"
           data-act="leader" data-arg="${l.id}">
+          <span class="info-i" data-act="inspect-leader" data-arg="${l.id}" role="button" tabindex="0" title="Xem chi tiết thủ lĩnh ${l.name}" aria-label="Xem chi tiết thủ lĩnh ${l.name}">i</span>
           <div class="pname">${ic(l.icon)}${l.name}</div>
           <div class="pdesc">${esc(l.desc)}</div>
           <div class="pmeta">Cận Thần Trung Thành (2 lá Chim cố định) đặt ở cột:
@@ -3947,6 +4242,7 @@ function renderLobby(){
         <div class="pick-grid">
         ${CHARACTERS.map(c=>`<button class="pick-card ${LOBBY.character===c.id?"on":""}"
           data-act="character" data-arg="${c.id}">
+          <span class="info-i" data-act="inspect-character" data-arg="${c.id}" role="button" tabindex="0" title="Xem chi tiết nhân vật ${c.name}" aria-label="Xem chi tiết nhân vật ${c.name}">i</span>
           <div class="pname">${ic(c.icon)}${c.name}</div>
           <div class="pdesc">${esc(c.desc)}</div>
           <div class="pmeta">Vật phẩm khởi đầu: <b>${c.items.map(t=>ITEMS[t]).join(", ")}</b></div>
@@ -4072,6 +4368,7 @@ function renderOnlineLobby(){
       if(mySeat.faction==="bird")return `<h3 style="margin-top:12px">Chọn thủ lĩnh Sky Court của bạn</h3>
         <div class="pick-grid">${LEADERS.map(l=>`<button class="pick-card ${(mySeat.leader||"builder")===l.id?"on":""}"
           data-act="online-leader" data-arg="${l.id}">
+          <span class="info-i" data-act="inspect-leader" data-arg="${l.id}" role="button" tabindex="0" title="Xem chi tiết thủ lĩnh ${l.name}" aria-label="Xem chi tiết thủ lĩnh ${l.name}">i</span>
           <div class="pname">${ic(l.icon)}${l.name}</div>
           <div class="pdesc">${esc(l.desc)}</div>
           <div class="pmeta">Cận Thần Trung Thành đặt ở cột: <b>${l.vizier.map(c=>
@@ -4079,6 +4376,7 @@ function renderOnlineLobby(){
       if(mySeat.faction==="vagabond")return `<h3 style="margin-top:12px">Chọn nhân vật Lone Wanderer của bạn</h3>
         <div class="pick-grid">${CHARACTERS.map(c=>`<button class="pick-card ${(mySeat.character||"thief")===c.id?"on":""}"
           data-act="online-character" data-arg="${c.id}">
+          <span class="info-i" data-act="inspect-character" data-arg="${c.id}" role="button" tabindex="0" title="Xem chi tiết nhân vật ${c.name}" aria-label="Xem chi tiết nhân vật ${c.name}">i</span>
           <div class="pname">${ic(c.icon)}${c.name}</div>
           <div class="pdesc">${esc(c.desc)}</div>
           <div class="pmeta">Vật phẩm khởi đầu: <b>${c.items.map(t=>ITEMS[t]).join(", ")}</b></div></button>`).join("")}</div>`;
@@ -4350,7 +4648,11 @@ function updateRotateHint(){
   const small=Math.min(window.innerWidth,window.innerHeight)<=540;
   const touch=window.matchMedia("(pointer: coarse)").matches
     ||navigator.maxTouchPoints>0;
-  el.classList.toggle("show",portrait&&small&&touch&&!rotateHintDismissed);
+  // Không hiện gợi ý khi đang mở ngăn kéo/hộp thoại: trước đây thanh
+  // gợi ý nằm trên ngăn Cài đặt và che mất nút Toàn màn hình.
+  const busy=(typeof drawerOpen!=="undefined"&&drawerOpen&&!drawerCollapsed)
+    ||!!document.querySelector("#modal-bg:not(.collapsed)");
+  el.classList.toggle("show",portrait&&small&&touch&&!rotateHintDismissed&&!busy);
   // Trong ván đặt gợi ý giữa bản đồ; ở sảnh đặt ngay trên nút Bắt đầu.
   const inGame=!$("#game").classList.contains("hidden");
   el.style.bottom=inGame?"46vh":"";
@@ -4369,7 +4671,7 @@ if(screen.orientation&&screen.orientation.addEventListener)
    Mọi nút dùng data-act + bộ xử lý tập trung này, không dùng
    thuộc tính onclick trong HTML (khung hiển thị có thể chặn
    trình xử lý gắn thẳng trong thuộc tính, làm nút chết lặng). */
-function handleAct(act,arg){
+function handleAct(act,arg,el){
   switch(act){
     case "close-modal":closeModal();break;
     case "toggle-modal":toggleModal();break;
@@ -4378,7 +4680,15 @@ function handleAct(act,arg){
       if(VIEW)renderPrompt(),renderRail();
       break;
     case "toggle-drawer":
-      drawerCollapsed=!drawerCollapsed;renderDrawer();break;
+      drawerCollapsed=!drawerCollapsed;renderDrawer();updateRotateHint();break;
+    case "close-drawer":closeDrawer();break;
+    case "settings":showSettingsModal();break;
+    case "modal-back":showSettingsModal();break;
+    case "inspect-card":inspectCardById(arg,el?el.dataset.ctx:null);break;
+    case "inspect-quest":
+      if(VIEW)inspectQuest(VIEW.questsOpen.find(q=>q.id===arg));break;
+    case "inspect-leader":inspectLeader(arg);break;
+    case "inspect-character":inspectCharacter(arg);break;
     case "toggle-panel":
       panelCollapsed[arg]=!panelCollapsed[arg];
       if(VIEW)renderBottom();
@@ -4432,7 +4742,7 @@ function handleAct(act,arg){
 }
 document.addEventListener("click",e=>{
   const actEl=e.target.closest("[data-act]");
-  if(actEl){handleAct(actEl.dataset.act,actEl.dataset.arg);return;}
+  if(actEl){handleAct(actEl.dataset.act,actEl.dataset.arg,actEl);return;}
   const tool=e.target.closest("[data-tool]");
   if(tool){
     const t=tool.dataset.tool;
@@ -4440,7 +4750,7 @@ document.addEventListener("click",e=>{
     if(drawerOpen&&drawerTab===t&&drawerCollapsed)drawerCollapsed=false;
     else if(drawerOpen&&drawerTab===t)drawerOpen=false;
     else{drawerTab=t;drawerOpen=true;drawerCollapsed=false;}
-    renderDrawer();return;
+    renderDrawer();updateRotateHint();return;
   }
   const clearing=e.target.closest("[data-clearing]");
   if(clearing){
@@ -4459,6 +4769,12 @@ document.addEventListener("click",e=>{
       FORESTS[fi].adj.map(i=>i+1).join(", ")+
       ". Lone Wanderer ẩn náu và nghỉ sửa vật phẩm trong rừng; các phe khác không vào rừng được.</p>");
   }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const el=e.target.closest?e.target.closest("span.info-i[data-act]"):null;
+  if(el){e.preventDefault();e.stopPropagation();
+    handleAct(el.dataset.act,el.dataset.arg,el);}
 });
 document.addEventListener("change",e=>{
   const el=e.target.closest("[data-act-change]");
