@@ -308,7 +308,7 @@
     overflow-x:auto;overflow-y:visible;padding:16px 6px 4px;min-height:176px;scrollbar-width:thin}
   #hand>*{pointer-events:auto}
   .hand-toggle{flex:0 0 auto;align-self:flex-end;background:linear-gradient(180deg,#f7e8c3,#e8d29c);
-    color:#4a3410;border:2px solid #a97e3f;border-radius:999px;font-size:13px;padding:8px 14px;
+    color:#4a3410;border:2px solid #a97e3f;border-radius:999px;font-size:12.5px;padding:6px 12px;min-height:36px;
     box-shadow:0 5px 14px rgba(20,12,2,.4)}
   .card-wrap{position:relative;flex:0 1 126px;min-width:108px;height:168px;
     transition:transform .14s}
@@ -367,14 +367,14 @@
   /* hộp thoại ẩn xuống thành thanh nhỏ ở đáy, không hủy nội dung */
   .modal-bg.collapsed{background:none;pointer-events:none;align-items:flex-end;
     justify-content:center;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .modal-bg.collapsed .modal{pointer-events:auto;width:auto;max-width:min(92vw,560px);
-    max-height:none;overflow:visible;padding:9px 14px;border-radius:999px}
+  .modal-bg.collapsed .modal{pointer-events:auto;width:auto;max-width:min(92vw,480px);
+    max-height:none;overflow:visible;padding:5px 12px;border-radius:999px}
   .modal-bg.collapsed .modal-body,.modal-bg.collapsed .collapse-btn{display:none}
-  .modal-tab{display:none;align-items:center;gap:10px;font-weight:800;color:#5b3f16;
-    background:none;box-shadow:none;padding:2px 4px;min-height:30px;max-width:100%}
+  .modal-tab{display:none;align-items:center;gap:8px;font-weight:800;color:#5b3f16;
+    background:none;box-shadow:none;padding:2px 4px;min-height:28px;max-width:100%;font-size:13px}
   .modal-tab .tab-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .modal-tab .tab-open{flex:0 0 auto;background:#7a4d1c;color:#fdf3d8;border-radius:999px;
-    padding:4px 12px;font-size:12.5px}
+    padding:2px 10px;font-size:12px}
   .modal-bg.collapsed .modal-tab{display:flex}
   .modal h3{color:#8a4d12;margin:14px 0 6px;font-family:Georgia,serif}
   #toast{position:fixed;left:50%;bottom:calc(34vh + 14px);transform:translateX(-50%);z-index:70;
@@ -604,19 +604,20 @@
   .tut-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
   @media (max-width:700px){#tutorial-bar{top:64px;width:calc(100vw - 118px);
     flex-direction:column;align-items:stretch}.tut-actions{justify-content:flex-start}}
-  /* Mọi panel/popup bấm − đều tắt nội dung nhưng luôn để lại nút
-     "Mở lại" ghi rõ tên ở vị trí cố định: prompt ở trên giữa, ngăn
-     kéo Nhật ký/Cài đặt ở góc phải, hộp thoại (Luật/chi tiết/...) ở
-     đáy giữa, còn panel phe/bài/vật phẩm ở đúng cột của chúng trong
-     thanh dưới (nút .reopen-btn bên dưới). */
+  /* Panel chính bấm − ẩn xuống nhưng luôn để lại nút "Mở lại" ghi
+     rõ tên ở vị trí cố định: prompt ở trên giữa, ngăn kéo Nhật ký/
+     Cài đặt ở góc phải, panel phe/bài/vật phẩm ở đúng cột của
+     chúng trong thanh dưới (nút .reopen-btn bên dưới). Riêng popup
+     chi tiết/Luật/Cài đặt bấm − đóng hẳn, không để lại thanh nào
+     che bài/map (xem showModal). */
   #faction-panel.collapsed,#items-panel.collapsed,#hand.collapsed{display:none!important}
   .drawer.collapsed{top:204px;right:8px;padding:6px 10px;border-radius:999px}
   .drawer-tab,.modal-tab{white-space:nowrap}
   .drawer-tab .tab-open,.modal-tab .tab-open{font-weight:900}
-  .reopen-btn{display:none;align-self:end;min-height:44px;padding:9px 16px;white-space:nowrap;
-    border-radius:999px;font-size:14px;font-weight:900;color:#4a3410;
+  .reopen-btn{display:none;align-self:end;min-height:38px;padding:6px 13px;white-space:nowrap;
+    border-radius:999px;font-size:13px;font-weight:900;color:#4a3410;
     background:linear-gradient(180deg,#fdf3d8,#ecd9a8);
-    border:2.5px solid #a97e3f;box-shadow:0 6px 16px rgba(12,20,8,.5);
+    border:2px solid #a97e3f;box-shadow:0 4px 12px rgba(12,20,8,.5);
     align-items:center;gap:7px;z-index:35}
   .reopen-btn.show{display:inline-flex}
   .reopen-btn:hover:not(:disabled){background:linear-gradient(180deg,#fff8e6,#f0dda9)}
@@ -703,6 +704,19 @@
     #promptbar.collapsed{right:auto}
   }
   @media (orientation:landscape) and (max-height:540px){
+    #promptbar{max-width:min(580px,calc(100vw - 236px))}
+    #prompt-text{font-size:15px}
+    #prompt-options button{padding:6px 11px;font-size:13px}
+    #prompt-options button.map-choice{min-height:40px;padding:7px 12px;font-size:13.5px}
+    .modal{padding:14px 18px;max-height:94dvh}
+    .card-detail{gap:14px}
+    .card.big{width:152px;height:216px}
+    .card.big .cart{height:58px}.card.big .cart .ic{width:44px;height:44px}
+    .card.big .cname{font-size:16px}.card.big .cdesc{font-size:12px}
+    .announce-card{padding:9px 14px 8px;gap:11px}
+    .announce-icons{width:46px;height:46px}.announce-icons .ic{width:30px;height:30px}
+    .announce-text{font-size:15.5px}
+    .drawer{width:min(308px,calc(100vw - 84px))}
     .card-wrap{flex:1 1 76px;min-width:70px;max-width:96px}
     #hand .card .cart{height:17px;margin:2px 0 1px}
     #hand .card .cart .ic{width:14px;height:14px}
@@ -4318,15 +4332,21 @@ function showModal(html,kind){
   else if(kind==="settings")modalReturn="";
   modalKind=kind;
   modalCollapsed=false;
-  /* Popup xem chi tiết chỉ cần dấu − ở góc để ẩn/đóng, không có nút
-     Đóng riêng; ẩn xong luôn có tab "Mở lại" ghi rõ tên để mở lại. */
+  /* Popup xem chi tiết (lá bài/nhiệm vụ/vật phẩm/khu...) và Luật/
+     Cài đặt/Cài app: dấu − là ĐÓNG HẲN, không để lại thanh tên +
+     "Mở lại" che bài/map — muốn xem lại thì bấm i trên lá, bấm
+     lại khu, hoặc icon Luật/Cài đặt. Chỉ hộp thoại không có lối
+     mở lại nào khác (kết thúc ván, hoàn thành hướng dẫn) mới thu
+     xuống thanh nhỏ "Mở lại". Panel chính (prompt, phe, bài, vật
+     phẩm, Nhật ký/Cài đặt trong trận) vẫn có nút mở lại riêng. */
+  const closesFully=["detail","rules","settings","install"].includes(kind);
   const m=html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
   modalTitle=m?m[1].replace(/<[^>]+>/g,"").trim():"Thông tin";
   $("#modal-root").innerHTML=`<div class="modal-bg" id="modal-bg"><div class="modal" role="dialog" aria-label="${esc(modalTitle)}">
-    <button class="collapse-btn" data-act="toggle-modal"
-      title="Ẩn" aria-label="Ẩn ${esc(modalTitle)}">−</button>
-    <button class="modal-tab" data-act="toggle-modal"
-      title="Mở lại ${esc(modalTitle)}" aria-label="Mở lại ${esc(modalTitle)}"><span class="tab-title">${esc(modalTitle)}</span><span class="tab-open">Mở lại</span></button>
+    <button class="collapse-btn" data-act="${closesFully?"close-modal":"toggle-modal"}"
+      title="${closesFully?"Đóng":"Ẩn"}" aria-label="${closesFully?"Đóng":"Ẩn"} ${esc(modalTitle)}">−</button>
+    ${closesFully?"":`<button class="modal-tab" data-act="toggle-modal"
+      title="Mở lại ${esc(modalTitle)}" aria-label="Mở lại ${esc(modalTitle)}"><span class="tab-title">${esc(modalTitle)}</span><span class="tab-open">Mở lại</span></button>`}
     <div class="modal-body">${html}
     ${modalReturn==="settings"&&kind!=="settings"?`<div class="row" style="margin-top:16px;justify-content:flex-end">
       <button data-act="modal-back">← Quay lại</button></div>`:""}
@@ -4444,7 +4464,7 @@ function inspectCard(card,ctx){
       <p class="fact"><b>Hiệu ứng:</b> ${esc(card.desc)}${card.kind==="item"?" Vật phẩm nhận được: "+ITEMS[card.item]+". Khả năng: "+esc(ITEM_ABILITY[card.item]||""):""}</p>
       <p class="fact"><b>Điều kiện dùng:</b> ${esc(cardCondition(card,ctx))}</p>
     </div>
-  </div>`);
+  </div>`,"detail");
   hydrateIcons($("#modal-root"));
 }
 function inspectCardById(id,ctx){
@@ -4459,8 +4479,7 @@ function inspectQuest(q){
       <p class="fact"><b>Vật phẩm cần dùng:</b> ${q.items.map(t=>ITEMS[t]).join(" + ")}</p>
       <p class="fact"><b>Hiệu ứng:</b> Hoàn thành xong chọn nhận điểm bằng số nhiệm vụ loại ${SUITS[q.suit]} đã hoàn thành (kể cả nhiệm vụ này), hoặc rút 2 lá. Sau đó mở nhiệm vụ mới thay thế.</p>
       <p class="fact"><b>Điều kiện dùng:</b> Chỉ Lang Thang hoàn thành được, vào Ban ngày khi đang đứng tại khu ${SUITS[q.suit]} và có đủ vật phẩm ${q.items.map(t=>ITEMS[t]).join(" + ")} sẵn sàng, chưa hỏng; vật phẩm dùng xong sẽ bị dùng (exhaust) tới lần làm mới sau.</p>
-    </div>`);
-  hydrateIcons($("#modal-root"));
+    </div>`,"detail");  hydrateIcons($("#modal-root"));
 }
 function inspectLeader(id){
   const l=LEADERS.find(x=>x.id===id);if(!l)return;
@@ -4469,8 +4488,7 @@ function inspectLeader(id){
       <p class="fact"><b>Kỹ năng:</b> ${esc(l.desc.replace(/^Kỹ năng:\s*/,""))}</p>
       <p class="fact"><b>Cận Thần Trung Thành:</b> 2 lá Chim cố định đặt ở cột ${l.vizier.map(c=>DECREE_COLS.find(([x])=>x===c)[1]).join(" + ")} trong Sắc lệnh.</p>
       <p class="fact"><b>Điều kiện:</b> Thủ lĩnh của Chim, chọn khi thiết lập ván. Khi triều đại sụp đổ phải đổi thủ lĩnh khác; thủ lĩnh đã dùng không chọn lại cho tới khi đã dùng hết cả 4.</p>
-    </div>`);
-  hydrateIcons($("#modal-root"));
+    </div>`,"detail");  hydrateIcons($("#modal-root"));
 }
 function inspectCharacter(id){
   const c=CHARACTERS.find(x=>x.id===id);if(!c)return;
@@ -4479,8 +4497,7 @@ function inspectCharacter(id){
       <p class="fact"><b>Kỹ năng:</b> ${esc(c.desc)}</p>
       <p class="fact"><b>Vật phẩm khởi đầu:</b> ${c.items.map(t=>ITEMS[t]).join(", ")}</p>
       <p class="fact"><b>Điều kiện dùng:</b> Nhân vật của Lang Thang, chọn khi thiết lập ván. Kỹ năng nhân vật dùng Đuốc sẵn sàng vào Ban ngày tại một khu (không dùng trong rừng), trừ khi kỹ năng ghi khác.</p>
-    </div>`);
-  hydrateIcons($("#modal-root"));
+    </div>`,"detail");  hydrateIcons($("#modal-root"));
 }
 function inspectItem(type){
   showModal(`<h2>${ic(type)} Vật phẩm: ${ITEMS[type]}</h2>
@@ -4488,8 +4505,7 @@ function inspectItem(type){
       <p class="fact"><b>Khả năng:</b> ${esc(ITEM_ABILITY[type]||"")}</p>
       <p class="fact"><b>Chi phí chế tạo:</b> theo chi phí in trên lá chế tạo vật phẩm ${ITEMS[type]} (nguồn chế tạo khớp từng biểu tượng; xem nút i trên lá đó).</p>
       <p class="fact"><b>Điều kiện dùng:</b> Chỉ Lang Thang dùng vật phẩm để hành động: vật phẩm phải sẵn sàng và chưa hỏng, dùng xong bị dùng (exhaust) tới Bình minh, sát thương làm hỏng vật phẩm. Các phe khác chế tạo vật phẩm để ghi điểm và chờ Lang Thang viện trợ lấy đi.</p>
-    </div>`);
-  hydrateIcons($("#modal-root"));
+    </div>`,"detail");  hydrateIcons($("#modal-root"));
 }
 function inspectEffect(e){
   showModal(`<h2>Thẻ hiệu ứng bền: ${esc(effectName(e))}</h2>
@@ -4497,8 +4513,7 @@ function inspectEffect(e){
       <p class="fact"><b>Hiệu ứng:</b> ${esc(EFFECT_DESC[e]||"")}</p>
       <p class="fact"><b>Chi phí chế tạo gốc:</b> 2 nguồn chế tạo khớp loại khu của lá (lá Chim: 2 nguồn bất kỳ).</p>
       <p class="fact"><b>Điều kiện dùng:</b> Hiệu ứng đã chế tạo, áp dụng tự động và giữ cả ván; mỗi người chơi chỉ có tối đa một bản của hiệu ứng này.</p>
-    </div>`);
-  hydrateIcons($("#modal-root"));
+    </div>`,"detail");  hydrateIcons($("#modal-root"));
 }
 function inspectFaction(seat){
   const p=VIEW.players[seat];const f=FACTIONS[p.faction];
@@ -4542,8 +4557,7 @@ function inspectFaction(seat){
     <p><b>Kỹ năng phe:</b> ${esc(f.passive)}</p>
     ${extra}
     <p>Điểm: <b>${p.dominance||p.coalition!==null?"đã kích hoạt Thống lĩnh/liên minh":p.score+"/30"}</b> ·
-    Bài trên tay: ${p.handCount??p.hand.length} · Vật phẩm đã chế tạo: ${p.crafted.length}</p>`);
-}
+    Bài trên tay: ${p.handCount??p.hand.length} · Vật phẩm đã chế tạo: ${p.crafted.length}</p>`,"detail");}
 function inspectClearing(ci){
   const c=VIEW.clearings[ci];const r=rulerView(ci);
   const lines=[];
@@ -4559,8 +4573,7 @@ function inspectClearing(ci){
     <p>Ô xây dựng: ${c.slots}${c.ruin?" (1 ô bị tàn tích che)":""}${c.river?" · ven sông":""} ·
     Thống trị: <b>${r?esc(FACTIONS[r].name):"không ai"}</b> ·
     Kề với khu: ${neighbors(ci,VIEW.mapType).map(i=>i+1).join(", ")}</p>
-    ${lines.length?lines.map(l=>`<p>${l}</p>`).join(""):"<p>Khu trống.</p>"}`);
-}
+    ${lines.length?lines.map(l=>`<p>${l}</p>`).join(""):"<p>Khu trống.</p>"}`,"detail");}
 function showGameOver(){
   if(!G||G.winner===null)return;
   const w=G.players[G.winner];
@@ -4572,7 +4585,7 @@ function showGameOver(){
       <p>${G.players.map(p=>`${esc(FACTIONS[p.faction].name)}: <b>${p.dominance||p.coalition!==null?"⚑":p.score+" điểm"}</b>`).join(" · ")}</p>
       <div class="row" style="margin-top:10px">
         <button class="primary" data-act="back-lobby">Về sảnh chơi ván mới</button>
-      </div>`);
+      </div>`,"gameover");
   },2100);
 }
 function backToLobby(){
@@ -4676,8 +4689,7 @@ function showRules(){
   <h3>Bản đồ</h3>
   <p><b>Mùa Thu:</b> 12 khu · 22 ô xây dựng (Khu 1, 3, 4 mỗi khu 1 ô; Khu 11 có 3 ô; các khu còn lại 2 ô) · 4 tàn tích ở Khu 6, 9, 10, 12 · 7 rừng · 5 khu ven sông là Khu 4, 5, 7, 10, 11. Loại khu cố định. <b>Mùa Đông:</b> loại khu xáo ngẫu nhiên, vị trí tàn tích khác mùa Thu, sông (nét đứt xanh) tính như đường đi. Tàn tích che 1 ô xây dựng cho tới khi Lang Thang khám phá; ván không có Lang Thang thì ô tàn tích bị chặn cả ván.</p>
   <h3>Quay lại, ẩn bảng và thông báo</h3>
-  <p>Mọi prompt nhiều bước đều có nút <b>← Quay lại/Hủy</b> hoặc bước xác nhận trước điểm cam kết: quay lại không mất lượt, bài hay tài nguyên. Hành động chưa đủ điều kiện sẽ bị vô hiệu kèm lý do và không trừ lượt. Chỉ khi chiến đấu đã bắt đầu (đã tung xúc xắc) mới không quay lại được. Bấm <b>−</b> để ẩn/đóng panel/popup (popup chi tiết không có nút Đóng riêng); nút <b>Mở lại</b> ghi rõ tên luôn hiện ở vị trí cố định để mở đúng panel đó, lựa chọn đang dở không mất. Chọn khu/rừng thì bấm nút <b>Khu số · chất</b> trong thanh chọn hoặc bấm trực tiếp trên bản đồ; bản đồ không tự nhảy khung khi chuyển bước. <b>Zoom bản đồ tùy ý:</b> chụm hai ngón, lăn chuột, nút <b>＋/−</b> bên phải hoặc phím +/−, kéo để di chuyển khung, nút <b>⌂</b> về toàn cảnh.</p>`);
-}
+  <p>Mọi prompt nhiều bước đều có nút <b>← Quay lại/Hủy</b> hoặc bước xác nhận trước điểm cam kết: quay lại không mất lượt, bài hay tài nguyên. Hành động chưa đủ điều kiện sẽ bị vô hiệu kèm lý do và không trừ lượt. Chỉ khi chiến đấu đã bắt đầu (đã tung xúc xắc) mới không quay lại được. Bấm <b>−</b> ở popup chi tiết lá bài/vật phẩm/khu là đóng hẳn (không có nút Đóng riêng, không để lại thanh che bài) — muốn xem lại bấm nút <b>i</b> trên lá hoặc bấm lại khu. Panel chính (bảng chọn, phe, bài, vật phẩm, Nhật ký/Cài đặt) bấm <b>−</b> thì ẩn xuống và luôn có nút <b>Mở lại</b> ghi rõ tên ở vị trí cố định, lựa chọn đang dở không mất. Chọn khu/rừng thì bấm nút <b>Khu số · chất</b> trong thanh chọn hoặc bấm trực tiếp trên bản đồ; bản đồ không tự nhảy khung khi chuyển bước. <b>Zoom bản đồ tùy ý:</b> chụm hai ngón, lăn chuột, nút <b>＋/−</b> bên phải hoặc phím +/−, kéo để di chuyển khung, nút <b>⌂</b> về toàn cảnh.</p>`,"rules");}
 /* ---------------- Tutorial tương tác trên bản đồ thật ---------------- */
 let TUT=null;
 function tutCard(suit,kind,name,extra){return mkCard(suit,kind,name,"",extra||{});}
@@ -4927,7 +4939,7 @@ function tutAdvance(){
       FACTIONS[kind].name+" xong."}</p>
       <div class="row"><button class="primary" data-act="tutorial-play">Chơi ván thật</button>
       <button data-act="tutorial">Tập phe khác</button>
-      <button data-act="back-lobby">Về sảnh</button></div>`);
+      <button data-act="back-lobby">Về sảnh</button></div>`,"tutorial-done");
     return;}
   TUT.i++;setTimeout(tutShow,350);
 }
@@ -5548,8 +5560,7 @@ function showInstallGuide(){
   <h3>${ios?"Android / Chrome":"iPhone / iPad (Safari)"}</h3>
   ${ios?`<p>Trên Android/Chrome: bấm <b>⋮ → Cài đặt ứng dụng</b> (hoặc nút “Cài app ngay” nếu trình duyệt hiện gợi ý).</p>`
     :`<p>Trên iPhone/iPad: mở bằng <b>Safari</b>, bấm <b>Chia sẻ → Thêm vào Màn hình chính → Thêm</b>.</p>`}
-  <p style="color:#7a6238;font-size:13px">Cài app không che nút chơi: nút Bắt đầu ván vẫn ở nguyên vị trí, hướng dẫn này đóng/ẩn xuống được như mọi hộp thoại.</p>`);
-}
+  <p style="color:#7a6238;font-size:13px">Cài app không che nút chơi: nút Bắt đầu ván vẫn ở nguyên vị trí, hướng dẫn này bấm dấu − là đóng hẳn.</p>`,"install");}
 async function installNow(){
   if(!deferredInstallPrompt){showInstallGuide();return;}
   const p=deferredInstallPrompt;deferredInstallPrompt=null;
@@ -5715,6 +5726,9 @@ function handleAct(act,arg,el){
   }
 }
 document.addEventListener("click",e=>{
+  // Bấm vào nền tối ngoài popup chi tiết/Luật/Cài đặt: đóng hẳn như dấu −.
+  if(e.target.id==="modal-bg"&&["detail","rules","settings","install"].includes(modalKind)){
+    closeModal();return;}
   const actEl=e.target.closest("[data-act]");
   if(actEl){handleAct(actEl.dataset.act,actEl.dataset.arg,actEl);return;}
   const tool=e.target.closest("[data-tool]");
@@ -5755,10 +5769,12 @@ document.addEventListener("click",e=>{
     if(mp&&(mp.kind==="forest"||mp.kind==="map")&&fhl.includes(fi))
       answerChoice(mp.kind==="map"?"f"+fi:String(fi));
     else showModal("<h2>Rừng "+(fi+1)+"</h2><p>Kề khu "+
-      FORESTS[fi].adj.map(i=>i+1).join(", ")+".</p>");
+      FORESTS[fi].adj.map(i=>i+1).join(", ")+".</p>","detail");
   }
 });
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("#modal-bg")&&
+    ["detail","rules","settings","install"].includes(modalKind)){closeModal();return;}
   if(e.key!=="Enter"&&e.key!==" ")return;
   const el=e.target.closest?e.target.closest("span.info-i[data-act]"):null;
   if(el){e.preventDefault();e.stopPropagation();
