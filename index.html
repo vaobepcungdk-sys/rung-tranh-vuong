@@ -1862,7 +1862,32 @@ async function setupFactions(cfg){
     }
     G.clearings[corner].buildings.push({faction:"bird",type:"roost"});p.f.roosts--;
     placeWarriors(si,corner,6);
-    p.f.leader=cfg.seats[si].leader||LEADERS[rand(4)].id;
+    // Luật gốc: bài trên tay đã rút trước khi thiết lập phe và Chim
+    // chọn thủ lĩnh khi đã biết bài + vị trí tổ. Thủ lĩnh chọn sẵn ở
+    // sảnh (hoặc máy chọn ngẫu nhiên) mà Sắc lệnh lượt đầu không cách
+    // nào làm nổi với bài trên tay thì phải được chọn lại ngay lúc
+    // thiết lập — không để chưa làm gì đã chắc chắn sụp đổ lượt đầu.
+    let leaderId=cfg.seats[si].leader||LEADERS[rand(4)].id;
+    const feasibleLeaders=LEADERS.filter(l=>leaderFirstTurnPossible(si,l));
+    if(feasibleLeaders.length&&!feasibleLeaders.some(l=>l.id===leaderId)){
+      const doomedLeader=LEADERS.find(l=>l.id===leaderId);
+      if(p.isAI){
+        leaderId=feasibleLeaders[0].id;
+        log("Chim đổi thủ lĩnh lúc thiết lập: "+doomedLeader.name+
+          " không làm nổi Sắc lệnh lượt đầu với bài trên tay.");
+      }else{
+        const lid=await decide(si,{
+          title:doomedLeader.name+" không làm nổi Sắc lệnh lượt đầu với bài trên tay · chọn thủ lĩnh khác?",
+          options:[...feasibleLeaders.map(l=>({id:l.id,
+            label:l.name+" · "+l.vizier.map(c=>
+              DECREE_COLS.find(([x])=>x===c)[1]).join(" + "),
+            score:8})),
+            {id:leaderId,label:"Giữ "+doomedLeader.name+
+              " · Ban ngày lượt đầu sẽ sụp đổ",score:-8}]});
+        if(lid&&LEADERS.some(l=>l.id===lid))leaderId=lid;
+      }
+    }
+    p.f.leader=leaderId;
     p.f.usedLeaders=[p.f.leader];
     const leader=LEADERS.find(l=>l.id===p.f.leader);
     p.f.decree={recruit:[],move:[],battle:[],build:[]};
@@ -2431,35 +2456,45 @@ async function birdTurn(seat){
   let added=0,birdAdded=0;
   while(added<2&&p.hand.length){
     const must=added<1;
+    // Sắc lệnh hiện tại (chưa thêm lá nào nữa) có làm đủ được không.
+    // Đây chỉ là dự báo cho Ban ngày: Bình minh thêm lá không bao giờ
+    // tự gây sụp đổ, chỉ tới Ban ngày một hành động Sắc lệnh thật sự
+    // không thực hiện đầy đủ được mới sụp đổ (luật gốc Eyrie).
+    const currentDoomed=!decreePossible(seat,decreeSuits(p.f.decree),{});
     const opts=p.hand.filter(c=>!(c.suit==="bird"&&birdAdded>=1))
       .map(c=>{
         let score=(c.suit==="bird"?2:6)+Math.max(...DECREE_COLS.map(([col])=>
           decreeFeasible(seat,col,c.suit)?3:-6));
-        if(p.isAI){
-          // Máy tránh lá mà đặt vào cột nào cũng chắc chắn sụp đổ
-          // khi còn lá khác cứu được Sắc lệnh.
-          const anySafe=DECREE_COLS.some(([col])=>{
-            const trial=decreeSuits(p.f.decree);trial[col].push(c.suit);
-            return decreePossible(seat,trial,{
-              maxExtra:2-(added+1),
-              extraSuits:p.hand.filter(x=>x.id!==c.id).map(x=>x.suit),
-              birdExtraUsed:birdAdded+(c.suit==="bird"?1:0)});
-          });
-          score+=anySafe?10:-50;
-        }
-        return {id:c.id,label:c.name+" ("+SUITS[c.suit]+")",score};
+        // Lá này đặt vào ít nhất một cột (kèm lá thêm còn lại tối ưu)
+        // thì Sắc lệnh làm đủ được: máy tránh lá không cứu được, người
+        // chơi thấy ngay lá nào cứu được Sắc lệnh đang chưa làm nổi.
+        const anySafe=DECREE_COLS.some(([col])=>{
+          const trial=decreeSuits(p.f.decree);trial[col].push(c.suit);
+          return decreePossible(seat,trial,{
+            maxExtra:2-(added+1),
+            extraSuits:p.hand.filter(x=>x.id!==c.id).map(x=>x.suit),
+            birdExtraUsed:birdAdded+(c.suit==="bird"?1:0)});
+        });
+        score+=anySafe?10:-50;
+        return {id:c.id,
+          label:c.name+" ("+SUITS[c.suit]+")"+
+            (currentDoomed&&anySafe?" · cứu được Sắc lệnh":""),
+          score};
       });
     const decreeSize=DECREE_COLS.reduce((n,[col])=>n+p.f.decree[col].length,0);
-    // Dừng thêm lá mà Sắc lệnh hiện tại chắc chắn không làm đủ được
-    // (ví dụ Truyền Cảm chưa có lá Di chuyển để tới khu có địch cho
-    // cột Chiến đấu) thì gắn nhãn và hỏi lại, không sụp đổ bất ngờ.
+    // Dừng thêm lá mà Sắc lệnh hiện tại chưa làm đủ được (ví dụ
+    // Truyền Cảm chưa có lá Di chuyển để tới khu có địch cho cột
+    // Chiến đấu) thì ghi rõ còn cứu được bằng lá nữa hay Ban ngày
+    // chắc chắn sụp đổ, kèm cột nào không làm đủ được.
     let doneDoomed=false,doneSavable=false;
     if(!must){
-      doneDoomed=!decreePossible(seat,decreeSuits(p.f.decree),{});
+      doneDoomed=currentDoomed;
       const savable=doneSavable=doneDoomed&&decreePossible(seat,decreeSuits(p.f.decree),
-        {maxExtra:1,extraSuits:p.hand.map(c=>c.suit),birdExtraUsed:birdAdded});
+        {minExtra:1,maxExtra:1,extraSuits:p.hand.map(c=>c.suit),
+          birdExtraUsed:birdAdded});
       opts.push({id:"done",
-        label:"Đủ rồi"+(doneDoomed?" · sẽ sụp đổ":""),
+        label:"Đủ rồi"+(doneDoomed
+          ?(savable?" · Sắc lệnh chưa làm nổi":" · Ban ngày sẽ sụp đổ"):""),
         score:(decreeSize>=6?9:decreeSize>=4?5:2)-(savable?50:0)});
     }
     if(!opts.length)break;
@@ -2469,7 +2504,10 @@ async function birdTurn(seat){
     if(!id)break;
     if(id==="done"){
       if(doneDoomed&&!p.isAI&&!await checkStep(seat,
-        "Sắc lệnh hiện tại không thực hiện đủ được và sẽ sụp đổ."+(doneSavable?" Thêm 1 lá nữa có thể cứu được.":" Thêm lá nữa cũng không cứu được.")+" Vẫn dừng thêm lá?",
+        "Dừng thêm lá thì Ban ngày "+decreeBlockText(seat,decreeSuits(p.f.decree))+
+        " và triều đình sụp đổ."+(doneSavable
+          ?" Thêm 1 lá nữa có thể cứu được — lá cứu được đã ghi trên nút chọn lá."
+          :" Thêm lá nữa cũng không cứu được.")+" Vẫn dừng thêm lá?",
         "Dừng · chấp nhận sụp đổ"))continue;
       break;
     }
@@ -2490,7 +2528,9 @@ async function birdTurn(seat){
         const feasible=decreeFeasible(seat,col,card.suit);
         return {id:col,
           label:label+" · "+p.f.decree[col].length+" lá"+
-            (!feasible?" · chưa làm nổi":doomed?" · sẽ sụp đổ":""),
+            (doomed?" · Ban ngày sẽ sụp đổ"
+              :currentDoomed?" · cứu được Sắc lệnh"
+              :!feasible?" · chưa làm nổi":""),
           score:(col==="recruit"?8:col==="move"?7:col==="build"?4:2)
             +(feasible?6:-10)-(doomed?60:0)};
       });
@@ -2499,9 +2539,11 @@ async function birdTurn(seat){
       if(!chosen||chosen==="__cancel"){colId="__cancel";break;}
       if(doomByCol[chosen]&&!p.isAI){
         const label=DECREE_COLS.find(([c])=>c===chosen)[1];
+        const trial=decreeSuits(p.f.decree);trial[chosen].push(card.suit);
         if(!await checkStep(seat,
           "Thêm lá "+SUITS[card.suit]+" vào cột "+label+
-          " sẽ khiến Sắc lệnh không thực hiện đủ được và triều đình sụp đổ. Vẫn thêm?",
+          " thì Ban ngày "+decreeBlockText(seat,trial)+
+          " và triều đình sụp đổ. Vẫn thêm?",
           "Vẫn thêm · chấp nhận sụp đổ"))continue; // chọn lại cột, không mất gì
       }
       colId=chosen;
@@ -2665,6 +2707,8 @@ function decreeSimState(seat){
     keep:G.clearings.map((c,i)=>hasToken(i,"cat","keep")),
     enemyAny:G.clearings.map((c,i)=>G.players.some(q=>q.faction!=="bird"
       &&piecesAt(i,q.faction)>0)),
+    enemyBld:G.clearings.map(c=>c.buildings
+      .filter(b=>b.faction!=="bird").length),
     enemyRule:G.clearings.map(c=>Math.max(0,...G.players
       .filter(q=>q.faction!=="bird"&&q.faction!=="vagabond")
       .map(q=>ruleCount(c,q.faction)))),
@@ -2676,8 +2720,9 @@ function decreeSimState(seat){
 function decreePossible(seat,decree,opts={}){
   const budget={n:40000,exceeded:false};
   const cloneState=st=>({warriors:[...st.warriors],roosts:[...st.roosts],
-    free:[...st.free],keep:st.keep,enemyAny:st.enemyAny,
-    enemyRule:st.enemyRule,totalW:st.totalW,
+    free:[...st.free],keep:st.keep,enemyAny:[...st.enemyAny],
+    enemyBld:[...(st.enemyBld||[])],enemyRule:[...st.enemyRule],
+    totalW:st.totalW,
     supply:st.supply,roostSupply:st.roostSupply,need:st.need});
   const birdRules=(st,i)=>{const n=st.warriors[i]+(st.roosts[i]?1:0);
     return n>0&&n>=st.enemyRule[i];};
@@ -2695,11 +2740,7 @@ function decreePossible(seat,decree,opts={}){
         for(const to of neighbors(from,G.mapType)){
           if(!birdRules(st,from)&&!birdRules(st,to))continue;
           const max=st.warriors[from];
-          const counts=new Set([1,2,3,max,max-1,
-            Math.max(1,st.enemyRule[to]-(st.warriors[to]+(st.roosts[to]?1:0))),
-            max-Math.max(0,st.enemyRule[from]-(st.roosts[from]?1:0))]);
-          for(const n of counts){
-            if(n<1||n>max)continue;
+          for(let n=1;n<=max;n++){
             const s2=cloneState(st);
             s2.warriors[from]-=n;s2.warriors[to]+=n;out.push(s2);
           }
@@ -2707,7 +2748,22 @@ function decreePossible(seat,decree,opts={}){
       }
     }else if(col==="battle"){
       for(let i=0;i<12;i++)
-        if(match(suit,i)&&st.warriors[i]>0&&st.enemyAny[i]){out.push(st);break;}
+        if(match(suit,i)&&st.warriors[i]>0&&st.enemyAny[i]){
+          out.push(st);
+          // Lạc quan: chiến đấu có thể loại hết quân địch (Chim
+          // thống trị khu để Xây tổ) và/hoặc phá công trình địch
+          // (trống ô xây tổ). Chỉ khi cả các khả năng này cũng
+          // không cứu được mới báo chắc chắn sụp đổ.
+          for(const clearRule of[false,true])
+            for(const freeSlot of[false,true]){
+              if(!clearRule&&!freeSlot)continue;
+              if(freeSlot&&!(st.enemyBld[i]>0))continue;
+              const s2=cloneState(st);
+              if(clearRule)s2.enemyRule[i]=0;
+              if(freeSlot){s2.free[i]++;s2.enemyBld[i]--;}
+              out.push(s2);
+            }
+        }
     }else if(col==="build"){
       if(st.roostSupply<1)return out;
       for(let i=0;i<12;i++)
@@ -2726,7 +2782,10 @@ function decreePossible(seat,decree,opts={}){
         colIdx+1<DECREE_COLS.length?[...cols[DECREE_COLS[colIdx+1][0]]]:[],st,memo);
     const key=colIdx+"|"+[...remaining].sort().join(",")+"|"
       +st.warriors.join(",")+"|"+st.roosts.map(r=>r?1:0).join("")
-      +"|"+st.free.join(",")+"|"+st.supply+"|"+st.roostSupply;
+      +"|"+st.free.join(",")+"|"+st.enemyRule.join(",")
+      +"|"+(st.enemyBld||[]).join(",")
+      +"|"+st.enemyAny.map(r=>r?1:0).join("")
+      +"|"+st.supply+"|"+st.roostSupply;
     if(memo.has(key))return false;
     const col=DECREE_COLS[colIdx][0];
     for(const suit of [...new Set(remaining)]){
@@ -2753,19 +2812,29 @@ function decreePossible(seat,decree,opts={}){
         s2.warriors[i]+=put;s2.supply-=put;return s2;});
     }
   }
-  // Các biến thể Sắc lệnh nếu còn được thêm lá (tối đa 1 lá Chim
-  // trong số lá thêm của Bình minh này).
-  const variants=[decree];
-  const maxExtra=opts.maxExtra||0;
-  if(maxExtra>0&&opts.extraSuits&&opts.extraSuits.length){
-    for(const suit of [...new Set(opts.extraSuits)]){
-      if(suit==="bird"&&(opts.birdExtraUsed||0)>=1)continue;
-      for(const[col]of DECREE_COLS){
-        const v={};for(const[c]of DECREE_COLS)v[c]=[...(decree[c]||[])];
-        v[col].push(suit);variants.push(v);
-      }
+  // Các biến thể Sắc lệnh nếu còn được thêm lá: thêm từ minExtra tới
+  // maxExtra lá trên tay vào bất kỳ cột nào, tối đa 1 lá Chim trong
+  // số lá thêm của Bình minh này (kể cả lá đã thêm, birdExtraUsed).
+  const variants=[];const variantKeys=new Set();
+  const maxExtra=opts.maxExtra||0,minExtra=opts.minExtra||0;
+  const extraSuits=opts.extraSuits||[];
+  const addVariant=chosen=>{
+    const v={};for(const[c]of DECREE_COLS)v[c]=[...(decree[c]||[])];
+    for(const[col,suit]of chosen)v[col].push(suit);
+    const key=DECREE_COLS.map(([c])=>[...v[c]].sort().join(",")).join("|");
+    if(!variantKeys.has(key)){variantKeys.add(key);variants.push(v);}
+  };
+  (function genExtra(pos,chosen,birdUsed){
+    if(chosen.length>=minExtra)addVariant(chosen);
+    if(chosen.length>=maxExtra)return;
+    for(let i=pos;i<extraSuits.length;i++){
+      const suit=extraSuits[i];
+      if(suit==="bird"&&birdUsed>=1)continue;
+      for(const[col]of DECREE_COLS)
+        genExtra(i+1,[...chosen,[col,suit]],
+          birdUsed+(suit==="bird"?1:0));
     }
-  }
+  })(0,[],opts.birdExtraUsed||0);
   for(const st of starts)for(const v of variants){
     const cols={};for(const[c]of DECREE_COLS)cols[c]=[...(v[c]||[])];
     if(solve(cols,0,[...cols[DECREE_COLS[0][0]]],st,new Set()))return true;
@@ -2777,6 +2846,41 @@ function decreeSuits(decree){
   const out={};for(const[col]of DECREE_COLS)
     out[col]=(decree[col]||[]).map(c=>typeof c==="string"?c:c.suit);
   return out;
+}
+/* Cột đầu tiên khiến Sắc lệnh không thực hiện đủ được (xét dồn dần
+   từng cột theo thứ tự Ban ngày), kèm lý do ngắn để người chơi biết
+   vì sao Ban ngày sẽ sụp đổ thay vì chỉ thấy chữ "sẽ sụp đổ". */
+function decreeBlockText(seat,decree){
+  const reasons={
+    recruit:"không đủ quân dự bị hoặc không có Tổ Chim khớp loại lá",
+    move:"không có quân Chim ở khu khớp loại lá để di chuyển",
+    battle:"quân Chim chưa ở cùng khu với mục tiêu địch khớp loại lá",
+    build:"không có khu Chim thống trị khớp loại lá còn ô xây tổ, hoặc đã hết Tổ dự trữ",
+  };
+  for(let idx=0;idx<DECREE_COLS.length;idx++){
+    const prefix={};
+    DECREE_COLS.forEach(([col],i)=>prefix[col]=i<=idx?[...(decree[col]||[])]:[]);
+    if(!decreePossible(seat,prefix,{})){
+      const[col,label]=DECREE_COLS[idx];
+      return "cột "+label+" không thực hiện đủ được ("+reasons[col]+")";
+    }
+  }
+  return "Sắc lệnh không thực hiện đủ được";
+}
+/* Thủ lĩnh này có làm nổi Sắc lệnh lượt đầu không: Cận Thần của thủ
+   lĩnh cộng thêm 1–2 lá bắt buộc thêm vào Bình minh (tối đa 1 lá
+   Chim) từ bài trên tay hiện tại. Dùng lúc thiết lập, khi bài và vị
+   trí tổ đã biết như luật gốc. */
+function leaderFirstTurnPossible(seat,leader){
+  const p=G.players[seat];
+  const prevLeader=p.f.leader;
+  p.f.leader=leader.id;
+  const decree={recruit:[],move:[],battle:[],build:[]};
+  leader.vizier.forEach(col=>decree[col].push("bird"));
+  const ok=decreePossible(seat,decree,{minExtra:1,maxExtra:2,
+    extraSuits:p.hand.map(c=>c.suit),birdExtraUsed:0});
+  p.f.leader=prevLeader;
+  return ok;
 }
 /* Nước đi sắp cam kết có làm phần Sắc lệnh còn lại chắc chắn
    không thực hiện đủ được nữa không (chỉ khi đang thực hiện
@@ -4948,7 +5052,7 @@ function showRules(){
   <p><b>Thiết lập:</b> thứ tự Mèo → Chim → Đồng Minh → Lang Thang. Mèo chọn góc Pháo Đài rồi tự chọn khu đặt Xưởng Cưa, Xưởng Chế Tác, Trại Tuyển Quân ở khu Pháo Đài hoặc khu kề còn ô. Ván có Mèo thì Tổ Chim + 6 quân ban đầu <b>bắt buộc ở góc đối diện chéo Pháo Đài</b>, game tự đặt, Chim không chọn vị trí tổ; ván không có Mèo Chim mới chọn góc. Đồng Minh rút 3 lá ủng hộ úp. Lang Thang chọn nhân vật và khu rừng ẩn náu, mở 3 nhiệm vụ.</p>
   <p><b>Mèo:</b> Bình minh xưởng cưa sản xuất gỗ. Ban ngày có <b>3 hành động</b>, bỏ mỗi lá Chim thêm 1 hành động. <b>Mọi hành động đều lặp được nhiều lần</b> trong cùng lượt — Chiến đấu, Hành quân (2 lần di chuyển), Xây dựng, Tăng ca và Tuyển quân (ví dụ Tuyển quân cả 3 hành động) — miễn còn hành động và đủ điều kiện/tài nguyên. Xây công trình cần <b>thống trị khu, còn ô trống, đủ gỗ nối liền</b> qua chuỗi khu Mèo thống trị và còn công trình loại đó. Công trình bị phá — kể cả Tổ Chim — thì <b>ô xây dựng trống lại</b> và xây vào ô đó được nếu đủ các điều kiện trên; khu chưa xây được sẽ hiện nút mờ ghi rõ lý do (ví dụ gỗ nối liền chưa đủ vì chuỗi thống trị bị đứt). Quân bị loại có thể về Pháo Đài nếu bỏ lá khớp loại khu (Bệnh viện dã chiến).</p>
   
-  <p><b>Chim:</b> Bình minh bắt buộc thêm 1–2 lá vào Sắc lệnh (tối đa 1 lá Chim). Ban ngày thực hiện <i>toàn bộ</i> Sắc lệnh: thứ tự <b>cột</b> cố định Tuyển quân → Di chuyển → Chiến đấu → Xây tổ, nhưng <b>trong từng cột tự chọn thứ tự các lá</b> — ví dụ cột Di chuyển có lá Thỏ và lá Chuột thì đi khu Chuột trước rồi khu Thỏ sau cũng được, game sẽ hỏi chọn lá tiếp theo trong cột và có nút quay lại chọn lá khác trước điểm cam kết. Miễn thực hiện đủ tất cả các lá thì không bị hủy Sắc lệnh. Chỉ khi một lá thật sự không thực hiện đầy đủ được nữa mới <b>sụp đổ triều đại</b>: mất 1 điểm cho mỗi lá Chim trong Sắc lệnh (kể cả 2 Cận Thần), bỏ toàn bộ Sắc lệnh, đổi thủ lĩnh khác, Ban ngày kết thúc nhưng Hoàng hôn vẫn ghi điểm tổ và rút bài. Trước khi bạn thêm lá vào cột hoặc chọn nước đi khiến Sắc lệnh chắc chắn không làm đủ được, game gắn nhãn <b>sẽ sụp đổ</b> và hỏi xác nhận — quay lại chọn khác thì không mất gì. Ví dụ Truyền Cảm có sẵn Tuyển quân + Chiến đấu: tổ ở góc đối diện không có quân địch nên phải thêm lá Di chuyển để đưa quân tới khu có địch rồi mới Chiến đấu được; chỉ thêm lá Tuyển quân thì cột Chiến đấu không có mục tiêu và sẽ sụp đổ. Hoàng hôn ghi điểm theo số Tổ Chim trên bản đồ: 1 tổ = 0 điểm, 2/3/4/5/6/7 tổ = 1/2/3/4/4/5 điểm, rồi rút 1 lá (+ thưởng rút bài) và bỏ xuống còn 5.</p>
+  <p><b>Chim:</b> Bình minh bắt buộc thêm 1–2 lá vào Sắc lệnh (tối đa 1 lá Chim). Ban ngày thực hiện <i>toàn bộ</i> Sắc lệnh: thứ tự <b>cột</b> cố định Tuyển quân → Di chuyển → Chiến đấu → Xây tổ, nhưng <b>trong từng cột tự chọn thứ tự các lá</b> — ví dụ cột Di chuyển có lá Thỏ và lá Chuột thì đi khu Chuột trước rồi khu Thỏ sau cũng được, game sẽ hỏi chọn lá tiếp theo trong cột và có nút quay lại chọn lá khác trước điểm cam kết. Miễn thực hiện đủ tất cả các lá thì không bị hủy Sắc lệnh. Chỉ khi một lá thật sự không thực hiện đầy đủ được nữa mới <b>sụp đổ triều đại</b>: mất 1 điểm cho mỗi lá Chim trong Sắc lệnh (kể cả 2 Cận Thần), bỏ toàn bộ Sắc lệnh, đổi thủ lĩnh khác, Ban ngày kết thúc nhưng Hoàng hôn vẫn ghi điểm tổ và rút bài. Thêm lá vào Bình minh không bao giờ tự gây sụp đổ; chỉ tới Ban ngày, khi một hành động Sắc lệnh thật sự không thực hiện đầy đủ được, triều đại mới sụp đổ. Khi Sắc lệnh đang chưa làm nổi, game ghi <b>cứu được Sắc lệnh</b> trên lá/cột thêm vào là làm đủ được; nút <b>Đủ rồi · Sắc lệnh chưa làm nổi</b> nghĩa là dừng thêm lá lúc này thì Ban ngày sẽ sụp đổ nhưng thêm 1 lá nữa còn cứu được, còn <b>Đủ rồi · Ban ngày sẽ sụp đổ</b> nghĩa là thêm lá nữa cũng không cứu được — bấm vào game sẽ nói rõ cột nào không làm đủ được và vì sao. Thủ lĩnh chọn sẵn mà Sắc lệnh lượt đầu không cách nào làm nổi với bài trên tay thì lúc thiết lập game cho chọn thủ lĩnh khác, như luật gốc chọn thủ lĩnh sau khi đã rút bài. Ví dụ Truyền Cảm có sẵn Tuyển quân + Chiến đấu: tổ ở góc đối diện không có quân địch nên phải thêm lá Di chuyển để đưa quân tới khu có địch rồi mới Chiến đấu được; chỉ thêm lá Tuyển quân thì cột Chiến đấu không có mục tiêu và sẽ sụp đổ. Hoàng hôn ghi điểm theo số Tổ Chim trên bản đồ: 1 tổ = 0 điểm, 2/3/4/5/6/7 tổ = 1/2/3/4/4/5 điểm, rồi rút 1 lá (+ thưởng rút bài) và bỏ xuống còn 5.</p>
   <p><b>Đồng Minh:</b> Bình minh nổi dậy trước (trả 2 lá ủng hộ, quét sạch khu, dựng Căn Cứ + sĩ quan), rồi lan truyền thiện cảm sang khu kề. Ai bước vào khu thiện cảm hoặc phá thẻ thiện cảm phải đưa 1 lá khớp loại (Phẫn nộ). Ban ngày chế tạo/huy động/huấn luyện sĩ quan. Hoàng hôn hành động quân sự theo số sĩ quan.</p>
   <p><b>Lang Thang:</b> Bình minh làm mới vật phẩm, được lẻn đi miễn phí. Ban ngày dùng vật phẩm: Ủng di chuyển, Kiếm chiến đấu, Đuốc khám phá tàn tích/khả năng nhân vật, Nỏ bắn tỉa, Búa sửa/chế tạo, viện trợ lá bài để kết thân và lấy vật phẩm đã chế tạo, hoàn thành nhiệm vụ. Sát thương làm hỏng vật phẩm. Giết quân phe chưa thù địch khiến họ thành thù địch; sau đó mỗi quân thù địch bị loại trong lượt của bạn cho 1 điểm truy nã. Hoàng hôn nghỉ trong rừng sửa hết vật phẩm hỏng.</p>
   <h3>Thống lĩnh & liên minh</h3>
